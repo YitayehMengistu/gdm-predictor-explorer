@@ -1,0 +1,1244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GDM Predictor Explorer</title>
+<meta name="description" content="Interactive catalogue of early-pregnancy predictors used in gestational diabetes (GDM) risk-prediction models, and how often published feature-importance analyses rank each one.">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/d3.v7.9.0.min.js"></script>
+<script src="assets/dash-shim.js"></script>
+</head>
+<body>
+<noscript><p class="gx-noscript">This explorer needs JavaScript. The underlying data are in the <a href="data/">data folder</a>.</p></noscript>
+<div id="dash-root">
+<style>
+.gx { color: var(--color-fg); font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); line-height: 1.5; }
+.gx * { box-sizing: border-box; }
+.gx-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); line-height: 1.15; margin: 0 0 var(--cds-gap-xs); }
+.gx-sub { color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-md); max-width: 72ch; }
+.gx-takeaway { font-size: var(--cds-font-size-heading); line-height: 1.45; margin: 0 0 var(--cds-gap-sm); max-width: 78ch; }
+.gx-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: var(--cds-gap-lg) 0; padding-bottom: var(--cds-gap-sm); border-bottom: 1px solid var(--color-border-line); }
+.gx-tab { appearance: none; font: inherit; font-size: var(--cds-font-size-body); color: var(--color-fg-muted); background: transparent; border: 1px solid transparent; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.gx-tab:hover { color: var(--color-fg); background: var(--color-panel); }
+.gx-tab.is-on { color: var(--color-fg); background: var(--color-panel); border-color: var(--color-border-line); font-weight: var(--cds-font-weight-medium); }
+.gx button:focus-visible, .gx input:focus-visible, .gx select:focus-visible, .gx tr:focus-visible, .gx a:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.gx [hidden] { display: none !important; }
+.gx-h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 4px; }
+.gx-h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-md) 0 4px; }
+.gx-lead { color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-md); max-width: 78ch; }
+.gx-cap { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.gx-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.gx-stack > * + * { margin-top: var(--cds-gap-lg); }
+.gx-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); }
+.gx-kl { display: block; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.gx-kv { display: block; font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.2; margin: 2px 0; min-height: 1.2em; }
+.gx-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--cds-gap-lg); }
+.gx-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--cds-gap-lg); }
+@media (min-width: 880px) { .gx-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .gx-split { grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); align-items: start; } .gx-sticky { position: sticky; top: 8px; } }
+.gx-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-sm); align-items: center; }
+.gx-sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--cds-chart-muted); }
+.gx-sw.is-dot { border-radius: 50%; }
+.gx-funnel, .gx-toplist, .gx-bars { min-height: 160px; }
+.gx-frow { display: grid; grid-template-columns: minmax(96px, 36%) minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 5px 0; }
+.gx-frow .gx-cap { grid-column: 1 / -1; margin-top: -2px; }
+.gx-track { height: 12px; border-radius: 4px; background: var(--cds-chart-grid); position: relative; overflow: hidden; }
+.gx-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
+.gx-val { font-variant-numeric: tabular-nums; text-align: right; min-width: 3ch; }
+.gx-trow { display: grid; grid-template-columns: minmax(120px, 42%) minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 7px 0; border-top: 1px solid var(--color-border-line); }
+.gx-trow:first-child { border-top: 0; }
+.gx-tbars { display: grid; gap: 4px; }
+.gx-tbar { display: grid; grid-template-columns: minmax(0, 1fr) 7.5em; gap: 8px; align-items: center; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.gx-tbar .gx-track { height: 8px; }
+.gx-link { appearance: none; background: none; border: 0; padding: 0; font: inherit; color: var(--color-fg); text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--color-border-line); text-underline-offset: 3px; }
+.gx-link:hover { text-decoration-color: var(--color-fg); }
+.gx-chip { display: inline-block; font-size: var(--cds-font-size-caption); line-height: 1.35; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--color-border-line); white-space: nowrap; color: var(--color-fg); }
+.gx-tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--cds-gap-md); margin: 0; }
+.gx-tiers > div { border-top: 1px solid var(--color-border-line); padding-top: var(--cds-gap-sm); }
+.gx-tiers dt { display: flex; gap: 8px; align-items: center; font-weight: var(--cds-font-weight-medium); }
+.gx-tiers dd { margin: 4px 0 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.gx-n { font-variant-numeric: tabular-nums; }
+.gx-filters { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: flex-end; margin: 0 0 var(--cds-gap-md); }
+.gx-field { display: flex; flex-direction: column; gap: 3px; flex: 1 1 150px; min-width: 130px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.gx-field.is-wide { flex: 2 1 220px; }
+.gx-field select { width: 100%; }
+.gx-input { font: inherit; font-size: var(--cds-font-size-body); color: var(--color-fg); background-color: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 6px 10px; width: 100%; }
+.gx-check { display: flex; align-items: center; gap: 6px; font-size: var(--cds-font-size-caption); color: var(--color-fg); flex: 0 1 auto; padding-bottom: 7px; }
+.gx-btn { appearance: none; font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 7px 12px; cursor: pointer; }
+.gx-btn:hover { background: var(--color-panel); }
+.gx-count { margin: 0 0 var(--cds-gap-sm); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.gx-tablewrap { overflow: auto; max-height: min(780px, 80vh); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); min-height: 200px; }
+.gx-table { border-collapse: collapse; width: 100%; }
+.gx-table th { position: sticky; top: 0; z-index: 1; background: var(--color-panel); text-align: left; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: 8px 10px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.gx-table th[data-sort] { cursor: pointer; user-select: none; }
+.gx-table th[data-sort]:hover { color: var(--color-fg); }
+.gx-table th[aria-sort="descending"]::after { content: " \2193"; }
+.gx-table th[aria-sort="ascending"]::after { content: " \2191"; }
+.gx-table td { padding: 8px 10px; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.gx-table tbody tr { cursor: pointer; }
+.gx-table tbody tr:hover td { background: var(--color-panel); }
+.gx-table tbody tr.is-sel td { background: var(--color-panel); box-shadow: inset 0 1px 0 var(--color-fg-muted), inset 0 -1px 0 var(--color-fg-muted); }
+.gx-table .gx-r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gx-table .gx-title-cell { min-width: 260px; }
+.gx-mbar { height: 4px; border-radius: 2px; margin-top: 4px; margin-left: auto; }
+.gx-name { font-weight: var(--cds-font-weight-medium); }
+.gx-detail { min-height: 420px; }
+.gx-eyebrow { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
+.gx-dname { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); line-height: 1.2; margin: 4px 0 6px; }
+.gx-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: var(--cds-gap-sm); margin: var(--cds-gap-md) 0; }
+.gx-stats > div { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 8px 10px; background: var(--color-bg); }
+.gx-stats b { display: block; font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-heading); font-variant-numeric: tabular-nums; }
+.gx-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 0; font-size: var(--cds-font-size-caption); }
+.gx-facts dt { color: var(--color-fg-muted); }
+.gx-facts dd { margin: 0; overflow-wrap: anywhere; }
+.gx-list { margin: 0; padding-left: 1.3em; }
+.gx-list li { margin: 3px 0; }
+.gx-chart { position: relative; min-height: 120px; }
+.gx-chart svg { display: block; overflow: visible; }
+.gx-chart text { font-family: var(--font-anthropic-sans); }
+.gx-axis text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.gx-axis line, .gx-axis path { stroke: var(--cds-chart-axis); }
+.gx-grid line { stroke: var(--cds-chart-grid); }
+.gx-grid path { stroke: none; }
+.gx-grid text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.gx-scatter { min-height: 320px; }
+.gx-heat { min-height: 360px; }
+.gx-hscroll { overflow-x: auto; }
+.gx-axtitle { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
+.gx-axtitle.is-x { text-align: right; }
+.gx-tip { position: absolute; z-index: 5; pointer-events: none; max-width: 290px; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 8px 10px; font-size: var(--cds-font-size-caption); color: var(--cds-text-secondary); line-height: 1.4; }
+.gx-tip .gx-tip-h { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); margin-bottom: 2px; }
+.gx-dumb { min-height: 300px; }
+.gx-drow { display: grid; grid-template-columns: minmax(120px, 34%) minmax(0, 1fr) 6.5em; gap: 4px 12px; align-items: center; padding: 6px 4px; border-top: 1px solid var(--color-border-line); cursor: pointer; border-radius: 4px; }
+.gx-drow:hover { background: var(--color-panel); }
+.gx-dtrack { position: relative; height: 18px; background-image: linear-gradient(to right, var(--cds-chart-grid) 1px, transparent 1px); background-size: 25% 100%; border-right: 1px solid var(--cds-chart-grid); }
+.gx-dline { position: absolute; top: 8px; height: 2px; background: var(--cds-chart-muted); }
+.gx-ddot { position: absolute; top: 3px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; border: 2px solid var(--color-bg); }
+.gx-dvals { font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; text-align: right; color: var(--color-fg); line-height: 1.3; }
+.gx-dscale { display: grid; grid-template-columns: minmax(120px, 34%) minmax(0, 1fr) 6.5em; gap: 12px; padding: 0 4px 4px; font-size: var(--cds-font-size-caption); color: var(--cds-text-secondary); }
+.gx-dscale > div:nth-child(2) { display: flex; justify-content: space-between; }
+.gx-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--cds-gap-md); min-height: 200px; }
+.gx-dcard h4 { margin: 0; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
+.gx-dcard p { margin: 4px 0 8px; }
+.gx-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.gx-chips .gx-chip { white-space: normal; text-align: left; max-width: 100%; }
+.gx-chips button.gx-chip { cursor: pointer; background: var(--color-bg); font-family: inherit; }
+.gx-chips button.gx-chip:hover { border-color: var(--color-fg-muted); }
+.gx-note { border-left: 3px solid var(--color-border-line); padding: 2px 0 2px 12px; color: var(--color-fg-muted); max-width: 78ch; }
+.gx-prose { max-width: 80ch; }
+.gx-prose p, .gx-prose li { margin: 6px 0; }
+.gx-gloss { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px 16px; margin: 0; }
+@media (min-width: 700px) { .gx-gloss { grid-template-columns: 13em minmax(0, 1fr); } }
+.gx-gloss dt { font-weight: var(--cds-font-weight-medium); margin-top: 8px; }
+.gx-gloss dd { margin: 0; color: var(--color-fg-muted); }
+@media (min-width: 700px) { .gx-gloss dd { margin-top: 8px; } }
+.gx details summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+@media print {
+  .gx-tabs, .gx-filters, .gx-btn { display: none !important; }
+  .gx-page { break-before: page; }
+  .gx-page:first-of-type { break-before: auto; }
+  .gx-tablewrap { max-height: none; overflow: visible; }
+  .gx-sticky { position: static; }
+}
+</style>
+
+<div class="gx" id="gx-top">
+  <header id="gx-header">
+    <h1 class="gx-title">GDM Predictor Explorer</h1>
+    <p class="gx-sub">Which early-pregnancy variables do published gestational diabetes (GDM) prediction models use, and which ones do the models themselves find most important?</p>
+    <p class="gx-takeaway" id="gx-takeaway">Across <b data-draw="kv" data-k="consensus" data-source="summary" data-field="Value" data-where="Metric_ID=consensus">—</b> importance rankings, <b data-draw="lead" data-k="rank1">—</b> was ranked first most often (<span data-draw="lead" data-k="rank1n">—</span> times), and <b data-draw="lead" data-k="used">—</b> was the predictor used in the most models (<span data-draw="lead" data-k="usedn">—</span> of <span data-draw="kv" data-k="models" data-source="summary" data-field="Value" data-where="Metric_ID=models">—</span>). The <span data-draw="tc" data-k="Core" data-source="tierCounts" data-field="n" data-where="Tier=Core">—</span> Core predictors are <span data-draw="corelist">—</span> — all routine measures available in early pregnancy.</p>
+  </header>
+
+  <nav class="gx-tabs" role="tablist" aria-label="Explorer sections">
+    <button class="gx-tab is-on" role="tab" aria-selected="true" data-tab="overview">Overview</button>
+    <button class="gx-tab" role="tab" aria-selected="false" tabindex="-1" data-tab="variables">Find a variable</button>
+    <button class="gx-tab" role="tab" aria-selected="false" tabindex="-1" data-tab="categories">Categories</button>
+    <button class="gx-tab" role="tab" aria-selected="false" tabindex="-1" data-tab="map">Used vs important</button>
+    <button class="gx-tab" role="tab" aria-selected="false" tabindex="-1" data-tab="heatmap">Who ranked what</button>
+    <button class="gx-tab" role="tab" aria-selected="false" tabindex="-1" data-tab="papers">Papers</button>
+    <button class="gx-tab" role="tab" aria-selected="false" tabindex="-1" data-tab="records">All 439 records</button>
+    <button class="gx-tab" role="tab" aria-selected="false" tabindex="-1" data-tab="method">How it was built</button>
+  </nav>
+
+  <!-- OVERVIEW -->
+  <section class="gx-page gx-stack" id="overview" role="tabpanel" aria-label="Overview">
+    <div class="gx-kpis" id="ov-kpis">
+      <div class="gx-card"><span class="gx-kl">Records screened</span><b class="gx-kv" data-draw="kv" data-k="screened" data-source="summary" data-field="Value" data-where="Metric_ID=screened">—</b><span class="gx-cap">The full bibliometric file</span></div>
+      <div class="gx-card"><span class="gx-kl">Eligible GDM prediction papers</span><b class="gx-kv" data-draw="kv" data-k="eligible" data-source="summary" data-field="Value" data-where="Metric_ID=eligible">—</b><span class="gx-cap">Met the review's inclusion rules</span></div>
+      <div class="gx-card"><span class="gx-kl">Papers with an importance analysis</span><b class="gx-kv" data-draw="kv" data-k="fi_records" data-source="summary" data-field="Value" data-where="Metric_ID=fi_records">—</b><span class="gx-cap">SHAP, permutation, tree gain and similar</span></div>
+      <div class="gx-card"><span class="gx-kl">Rankings combined</span><b class="gx-kv" data-draw="kv" data-k="consensus" data-source="summary" data-field="Value" data-where="Metric_ID=consensus">—</b><span class="gx-cap">Valid for prediction before diagnosis</span></div>
+      <div class="gx-card"><span class="gx-kl">Models with named predictors</span><b class="gx-kv" data-draw="kv" data-k="models" data-source="summary" data-field="Value" data-where="Metric_ID=models">—</b><span class="gx-cap">Used to count how often each variable is used</span></div>
+      <div class="gx-card"><span class="gx-kl">Harmonised variables</span><b class="gx-kv" data-draw="kv" data-k="variables" data-source="summary" data-field="Value" data-where="Metric_ID=variables">—</b><span class="gx-cap">Grouped into 17 categories</span></div>
+    </div>
+
+    <div class="gx-two">
+      <div class="gx-card" id="ov-top">
+        <h2 class="gx-h2">The predictors that matter most</h2>
+        <p class="gx-lead">Core and Established variables, strongest first. Select a name to see the evidence behind it.</p>
+        <p class="gx-legend"><span><i class="gx-sw" data-sw="0"></i>Share of importance rankings naming it</span><span><i class="gx-sw" data-sw="1"></i>Share of models using it</span></p>
+        <div class="gx-toplist dash-skeleton" data-draw="toplist" data-source="catalogue"></div>
+      </div>
+      <div class="gx-card" id="ov-funnel">
+        <h2 class="gx-h2">From search to consensus</h2>
+        <p class="gx-lead">How the 439 records narrowed to the rankings that were combined.</p>
+        <div class="gx-funnel dash-skeleton" data-draw="funnel" data-source="summary"></div>
+      </div>
+    </div>
+
+    <div class="gx-card" id="ov-tiers">
+      <h2 class="gx-h2">How to read the evidence tiers</h2>
+      <p class="gx-lead">Every variable gets one tier from two simple counts: how many importance rankings name it, and how many models use it.</p>
+      <dl class="gx-tiers">
+        <div><dt><span class="gx-chip" data-tierchip="Core">Core</span><span class="gx-n"><b data-draw="tc" data-k="Core" data-source="tierCounts" data-field="n" data-where="Tier=Core">—</b> variables</span></dt><dd>Named in at least a quarter of rankings and used in at least 15% of models. The safest backbone for any early-pregnancy model.</dd></div>
+        <div><dt><span class="gx-chip" data-tierchip="Established">Established</span><span class="gx-n"><b data-draw="tc" data-k="Established" data-source="tierCounts" data-field="n" data-where="Tier=Established">—</b> variables</span></dt><dd>Named in at least 10% of rankings or used in at least 10% of models. Strong candidates to add.</dd></div>
+        <div><dt><span class="gx-chip" data-tierchip="Emerging / context-specific">Emerging</span><span class="gx-n"><b data-draw="tc" data-k="Emerging / context-specific" data-source="tierCounts" data-field="n" data-where="Tier=Emerging / context-specific">—</b> variables</span></dt><dd>Named in at least one ranking, or used in three or more models. Promising, often setting-specific or rarely measured.</dd></div>
+        <div><dt><span class="gx-chip" data-tierchip="Rarely used">Rarely used</span><span class="gx-n"><b data-draw="tc" data-k="Rarely used" data-source="tierCounts" data-field="n" data-where="Tier=Rarely used">—</b> variables</span></dt><dd>Used in one or two models and never ranked. Too little evidence to judge.</dd></div>
+        <div><dt><span class="gx-chip" data-tierchip="Not valid for early prediction">Not valid</span><span class="gx-n"><b data-draw="tc" data-k="Not valid for early prediction" data-source="tierCounts" data-field="n" data-where="Tier=Not valid for early prediction">—</b> variables</span></dt><dd>Leak the outcome or come from the diagnostic test itself (e.g. a sugar-drink result, baby's birthweight). Should never be used.</dd></div>
+      </dl>
+    </div>
+
+    <div class="gx-card" id="ov-howto">
+      <h2 class="gx-h2">Ways to explore</h2>
+      <ul class="gx-list">
+        <li><b>Find a variable</b> — search and filter all 93 variables, then open one to see its meaning, counts, where it ranks and which papers ranked it.</li>
+        <li><b>Categories</b> — the catalogue by domain: which kinds of information models use, and which kinds win in importance rankings.</li>
+        <li><b>Used vs important</b> — a map of popularity against importance, to spot under-used strong predictors.</li>
+        <li><b>Who ranked what</b> — every paper's ranking side by side.</li>
+        <li><b>Papers</b> and <b>All 439 records</b> — the evidence trail for each number, down to the screening decision.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- VARIABLES -->
+  <section class="gx-page" id="variables" role="tabpanel" aria-label="Find a variable" hidden>
+    <h2 class="gx-h2">Find a variable</h2>
+    <p class="gx-lead">Search by name or meaning, narrow with the filters, and sort by any column. Select a row to see the full evidence.</p>
+    <div class="gx-filters" id="var-filters">
+      <label class="gx-field is-wide">Search<input class="gx-input" type="search" id="gx-vsearch" placeholder="e.g. waist, HbA1c, diet, ferritin" autocomplete="off"></label>
+      <label class="gx-field">Category<select class="dash-select" data-draw="fdomain" data-source="catalogue" aria-label="Category"></select></label>
+      <label class="gx-field">Evidence tier<select class="dash-select" id="gx-ftier" aria-label="Evidence tier">
+        <option value="">All tiers</option><option value="Core">Core</option><option value="Established">Established</option><option value="Emerging / context-specific">Emerging / context-specific</option><option value="Rarely used">Rarely used</option><option value="Not valid for early prediction">Not valid for early prediction</option>
+      </select></label>
+      <label class="gx-field">Availability<select class="dash-select" data-draw="favail" data-source="catalogue" aria-label="Availability"></select></label>
+      <label class="gx-field">Typical timing<select class="dash-select" data-draw="ftiming" data-source="catalogue" aria-label="Typical timing"></select></label>
+      <label class="gx-field">Modifiable<select class="dash-select" data-draw="fmodif" data-source="catalogue" aria-label="Modifiable"></select></label>
+      <label class="gx-check"><input type="checkbox" id="gx-vranked">Only ranked variables</label>
+      <button class="gx-btn" type="button" id="gx-vreset">Reset</button>
+    </div>
+    <div class="gx-split">
+      <div>
+        <p class="gx-count">Showing <b data-draw="vcount">—</b> of <span data-draw="kv" data-k="variables" data-source="summary" data-field="Value" data-where="Metric_ID=variables">—</span> variables. Bars compare each variable with the most-used (orange) and most-ranked (blue) variable.</p>
+        <div class="gx-tablewrap dash-skeleton" id="var-tablewrap">
+          <table class="gx-table" id="var-table" data-source="catalogue" data-row-key="Var_ID">
+            <thead><tr>
+              <th data-field="Short" data-sort="Short" scope="col">Variable</th>
+              <th data-field="Tier" data-sort="Tier" scope="col">Tier</th>
+              <th data-field="Models_n" data-sort="Models_n" scope="col" class="gx-r">Used in models</th>
+              <th data-field="Rankings_n" data-sort="Rankings_n" scope="col" class="gx-r">Named in rankings</th>
+              <th data-field="Rank1_n" data-sort="Rank1_n" scope="col" class="gx-r">Ranked #1</th>
+              <th data-field="Median_rank" data-sort="Median_rank" scope="col" class="gx-r">Median rank</th>
+              <th data-field="Consensus_score" data-sort="Consensus_score" scope="col" class="gx-r" aria-sort="descending">Score</th>
+            </tr></thead>
+            <tbody data-draw="vtable"></tbody>
+          </table>
+        </div>
+      </div>
+      <aside class="gx-card gx-detail gx-sticky" id="variable-detail" aria-live="polite">
+        <p class="gx-eyebrow"><span data-draw="vd" data-k="Domain">—</span> · <span data-draw="vd" data-k="Subdomain">—</span></p>
+        <h3 class="gx-dname" data-draw="vd" data-k="Variable">—</h3>
+        <span class="gx-chip" data-draw="vd" data-k="Tier">—</span>
+        <p data-draw="vd" data-k="Plain">—</p>
+        <div class="gx-stats">
+          <div><span class="gx-cap">Used in models</span><b data-draw="vd" data-k="Models_n">—</b><span class="gx-cap" data-draw="vd" data-k="Models_pct">—</span></div>
+          <div><span class="gx-cap">Named in rankings</span><b data-draw="vd" data-k="Rankings_n">—</b><span class="gx-cap" data-draw="vd" data-k="Rankings_pct">—</span></div>
+          <div><span class="gx-cap">Ranked #1</span><b data-draw="vd" data-k="Rank1_n">—</b><span class="gx-cap">times</span></div>
+          <div><span class="gx-cap">In a top 3</span><b data-draw="vd" data-k="Top3_n">—</b><span class="gx-cap">times</span></div>
+          <div><span class="gx-cap">Median rank</span><b data-draw="vd" data-k="Median_rank">—</b><span class="gx-cap">in ordered lists</span></div>
+          <div><span class="gx-cap">Importance score</span><b data-draw="vd" data-k="Consensus_score">—</b><span class="gx-cap">sum of 1/rank</span></div>
+        </div>
+        <dl class="gx-facts">
+          <dt>Typical timing</dt><dd data-draw="vd" data-k="Timing">—</dd>
+          <dt>Availability</dt><dd data-draw="vd" data-k="Availability">—</dd>
+          <dt>Modifiable</dt><dd data-draw="vd" data-k="Modifiable">—</dd>
+          <dt>Authors called it</dt><dd data-draw="vd" data-k="Reported_as">—</dd>
+          <dt>Caveat</dt><dd data-draw="vd" data-k="Note">—</dd>
+        </dl>
+        <h4 class="gx-h3">Where it lands in rankings</h4>
+        <div class="gx-chart" id="variable-bins" data-draw="vbins" data-source="rankBins"></div>
+        <h4 class="gx-h3">Rankings that name it</h4>
+        <ol class="gx-list" id="variable-studies" data-draw="vstudies" data-source="ranks"></ol>
+      </aside>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="gx-page gx-stack" id="categories" role="tabpanel" aria-label="Categories" hidden>
+    <div class="gx-card" id="cat-dumbbell">
+      <h2 class="gx-h2">Which kinds of information win?</h2>
+      <p class="gx-lead">For each category: the share of models that use at least one of its variables, and the share of importance rankings that name one. A blue dot far right of the orange dot means the category punches above its use. Select a row to list its variables.</p>
+      <div class="gx-filters">
+        <label class="gx-field">Sort by<select class="dash-select" id="gx-dsort" aria-label="Sort categories">
+          <option value="rank">Share of rankings</option><option value="use">Share of models</option><option value="gap">Rankings minus models</option><option value="num">Catalogue order</option>
+        </select></label>
+      </div>
+      <p class="gx-legend"><span><i class="gx-sw is-dot" data-sw="0"></i>Share of importance rankings naming the category</span><span><i class="gx-sw is-dot" data-sw="1"></i>Share of models using the category</span></p>
+      <div class="gx-dscale" aria-hidden="true"><div></div><div><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div><div></div></div>
+      <div class="gx-dumb dash-skeleton" data-draw="ddumb" data-source="domains"></div>
+    </div>
+    <div id="cat-catalogue">
+      <h2 class="gx-h2">The variable catalogue</h2>
+      <p class="gx-lead">All 93 harmonised variables in their 17 categories, strongest first. Chip style shows the tier; select any chip for details.</p>
+      <p class="gx-legend"><span class="gx-chip" data-tierchip="Core">Core</span><span class="gx-chip" data-tierchip="Established">Established</span><span class="gx-chip" data-tierchip="Emerging / context-specific">Emerging</span><span class="gx-chip" data-tierchip="Rarely used">Rarely used</span><span class="gx-chip" data-tierchip="Not valid for early prediction">Not valid</span></p>
+      <div class="gx-cards dash-skeleton" data-draw="dcards" data-source="catalogue domains"></div>
+    </div>
+  </section>
+
+  <!-- MAP -->
+  <section class="gx-page" id="map" role="tabpanel" aria-label="Used vs important" hidden>
+    <div class="gx-card" id="map-card">
+      <h2 class="gx-h2">Used vs important</h2>
+      <p class="gx-lead">Each dot is a variable. Further right means more models use it; higher up means more importance rankings name it. Bigger dots were ranked #1 more often. Point at a dot for numbers, select it for details.</p>
+      <div class="gx-filters">
+        <label class="gx-field">Highlight a category<select class="dash-select" data-draw="sdomain" data-source="catalogue" aria-label="Highlight a category"></select></label>
+      </div>
+      <p class="gx-legend"><span><i class="gx-sw is-dot" data-sw="0"></i>Core</span><span><i class="gx-sw is-dot" data-sw="0" data-swlight="1"></i>Established</span><span><i class="gx-sw is-dot"></i>Other tiers</span><span>Shaded corner = Core zone · dashed lines = 10% thresholds</span></p>
+      <p class="gx-axtitle">↑ Share of importance rankings naming it</p>
+      <div class="gx-chart gx-scatter dash-skeleton" data-draw="scatter" data-source="catalogue"></div>
+      <p class="gx-axtitle is-x">Share of models using it →</p>
+      <p class="gx-note">Top-left: strong when measured but rarely collected (candidates for wider use). Bottom-right: popular but seldom top-ranked (often overlapping with a stronger variable, e.g. weight with BMI).</p>
+    </div>
+  </section>
+
+  <!-- HEATMAP -->
+  <section class="gx-page" id="heatmap" role="tabpanel" aria-label="Who ranked what" hidden>
+    <div class="gx-card" id="heat-card">
+      <h2 class="gx-h2">Who ranked what</h2>
+      <p class="gx-lead">Rows are variables (strongest first), columns are papers. Each filled cell shows the variable's position in that paper's own importance list. Select a row or column label to open it.</p>
+      <div class="gx-filters">
+        <label class="gx-field">Rows<select class="dash-select" id="gx-hn" aria-label="Number of variables">
+          <option value="15">Top 15 variables</option><option value="30" selected>Top 30 variables</option><option value="all">All ranked variables</option>
+        </select></label>
+        <label class="gx-field">Columns<select class="dash-select" id="gx-hcols" aria-label="Which rankings">
+          <option value="consensus">Rankings in the consensus</option><option value="all">Also show excluded rankings</option>
+        </select></label>
+        <label class="gx-field">Order papers by<select class="dash-select" id="gx-horder" aria-label="Order papers by">
+          <option value="year">Publication year</option><option value="method">Importance method</option><option value="size">Number of variables ranked</option>
+        </select></label>
+        <label class="gx-field">Method<select class="dash-select" data-draw="hmethod" data-source="papers" aria-label="Importance method"></select></label>
+      </div>
+      <p class="gx-legend"><span><i class="gx-sw" data-sw="0" data-swop="1"></i>#1</span><span><i class="gx-sw" data-sw="0" data-swop="0.78"></i>#2</span><span><i class="gx-sw" data-sw="0" data-swop="0.6"></i>#3</span><span><i class="gx-sw" data-sw="0" data-swop="0.45"></i>#4–5</span><span><i class="gx-sw" data-sw="0" data-swop="0.3"></i>#6–10</span><span><i class="gx-sw" data-sw="0" data-swop="0.16"></i>#11+</span><span><i class="gx-sw" data-sw="0" data-swop="0" data-swline="1"></i>Named, no order given</span></p>
+      <div class="gx-chart gx-heat dash-skeleton" data-draw="heat" data-source="ranks papers catalogue"></div>
+    </div>
+  </section>
+
+  <!-- PAPERS -->
+  <section class="gx-page gx-stack" id="papers" role="tabpanel" aria-label="Papers" hidden>
+    <div class="gx-two">
+      <div class="gx-card" id="pap-methods">
+        <h2 class="gx-h2">Importance methods in the consensus</h2>
+        <p class="gx-lead">How the combined rankings were produced.</p>
+        <div class="gx-bars dash-skeleton" data-draw="methods" data-source="methodCounts"></div>
+      </div>
+      <div class="gx-card" id="pap-years">
+        <h2 class="gx-h2">Importance analyses by year</h2>
+        <p class="gx-lead">All papers with an importance analysis, by publication year.</p>
+        <div class="gx-chart dash-skeleton" data-draw="years" data-source="yearCounts"></div>
+      </div>
+    </div>
+    <div>
+      <h2 class="gx-h2">The papers</h2>
+      <p class="gx-lead">Every paper that reported an importance analysis, including those left out of the consensus and why. Select a row for its full ranking.</p>
+      <div class="gx-filters">
+        <label class="gx-field is-wide">Search<input class="gx-input" type="search" id="gx-psearch" placeholder="Author, model, setting or variable" autocomplete="off"></label>
+        <label class="gx-field">Method<select class="dash-select" data-draw="pmethod" data-source="papers" aria-label="Method"></select></label>
+        <label class="gx-field">Status<select class="dash-select" id="gx-pstatus" aria-label="Status">
+          <option value="">All statuses</option><option value="In consensus">In consensus</option><option value="Excluded">Excluded</option><option value="No ranking reported">No ranking reported</option>
+        </select></label>
+        <label class="gx-field">Evidence read<select class="dash-select" id="gx-paccess" aria-label="Evidence read">
+          <option value="">Full text or abstract</option><option value="Full text">Full text</option><option value="Abstract only">Abstract only</option>
+        </select></label>
+      </div>
+      <div class="gx-split">
+        <div>
+          <p class="gx-count">Showing <b data-draw="pcount">—</b> of <span data-draw="kv" data-k="fi_records" data-source="summary" data-field="Value" data-where="Metric_ID=fi_records">—</span> papers.</p>
+          <div class="gx-tablewrap dash-skeleton" id="pap-tablewrap">
+            <table class="gx-table" id="pap-table" data-source="papers" data-row-key="Record_ID">
+              <thead><tr>
+                <th data-field="Study" scope="col">Study</th>
+                <th data-field="Method_Class" scope="col">Method</th>
+                <th data-field="Top_Features" scope="col">Top features</th>
+                <th data-field="Status" scope="col">Status</th>
+              </tr></thead>
+              <tbody data-draw="ptable"></tbody>
+            </table>
+          </div>
+        </div>
+        <aside class="gx-card gx-detail gx-sticky" id="paper-detail" aria-live="polite">
+          <p class="gx-eyebrow"><span data-draw="pd" data-k="Record_ID">—</span> · <span data-draw="pd" data-k="P_ID">—</span> · <span data-draw="pd" data-k="Master_ID">—</span></p>
+          <h3 class="gx-dname" data-draw="pd" data-k="Study">—</h3>
+          <span class="gx-chip" data-draw="pd" data-k="Status">—</span>
+          <dl class="gx-facts" style="margin-top: 12px">
+            <dt>Method</dt><dd data-draw="pd" data-k="Method">—</dd>
+            <dt>Model</dt><dd data-draw="pd" data-k="Model">—</dd>
+            <dt>Setting and timing</dt><dd data-draw="pd" data-k="Setting">—</dd>
+            <dt>Sample</dt><dd data-draw="pd" data-k="Sample">—</dd>
+            <dt>Candidate features</dt><dd data-draw="pd" data-k="Candidates">—</dd>
+            <dt>Ranking ordered?</dt><dd data-draw="pd" data-k="Ordered">—</dd>
+            <dt>Completeness</dt><dd data-draw="pd" data-k="Completeness">—</dd>
+            <dt>Where the ranking is</dt><dd data-draw="pd" data-k="Rank_Source">—</dd>
+            <dt>Evidence read</dt><dd data-draw="pd" data-k="Access_detail">—</dd>
+            <dt>Direction of effect</dt><dd data-draw="pd" data-k="Direction">—</dd>
+            <dt>Other rankings</dt><dd data-draw="pd" data-k="Other_Rankings">—</dd>
+            <dt>Status reason</dt><dd data-draw="pd" data-k="Status_Reason">—</dd>
+            <dt>Flags</dt><dd data-draw="pd" data-k="Flags">—</dd>
+            <dt>Source</dt><dd data-draw="plink">—</dd>
+          </dl>
+          <h4 class="gx-h3">Its importance ranking</h4>
+          <p class="gx-cap">As reported by the authors (left) and the harmonised catalogue variable (right).</p>
+          <ol class="gx-list" id="paper-ranking" data-draw="ptop" data-source="ranks"></ol>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- RECORDS -->
+  <section class="gx-page" id="records" role="tabpanel" aria-label="All 439 records" hidden>
+    <h2 class="gx-h2">All 439 records</h2>
+    <p class="gx-lead">The audit trail: every screened record, its eligibility decision and what was found about feature importance. Records linked to an importance paper open it when selected.</p>
+    <div class="gx-filters">
+      <label class="gx-field is-wide">Search<input class="gx-input" type="search" id="gx-rsearch" placeholder="Title words or record ID" autocomplete="off"></label>
+      <label class="gx-field">Decision<select class="dash-select" id="gx-rdec" aria-label="Decision"><option value="">Included or excluded</option><option value="Included">Included</option><option value="Excluded">Excluded</option></select></label>
+      <label class="gx-field is-wide">Importance finding<select class="dash-select" data-draw="rfi" data-source="screening" aria-label="Importance finding"></select></label>
+    </div>
+    <p class="gx-count">Showing <b data-draw="rcount">—</b> of <span data-draw="kv" data-k="screened" data-source="summary" data-field="Value" data-where="Metric_ID=screened">—</span> records.</p>
+    <div class="gx-tablewrap dash-skeleton" id="rec-tablewrap">
+      <table class="gx-table" id="rec-table" data-source="screening" data-row-key="P_ID">
+        <thead><tr>
+          <th data-field="P_ID" scope="col">Record</th>
+          <th data-field="Year" scope="col" class="gx-r">Year</th>
+          <th data-field="Title" scope="col">Title</th>
+          <th data-field="Decision" scope="col">Decision</th>
+          <th data-field="FI_Status" scope="col">Importance finding</th>
+        </tr></thead>
+        <tbody data-draw="rtable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- METHOD -->
+  <section class="gx-page gx-stack" id="method" role="tabpanel" aria-label="How it was built" hidden>
+    <div class="gx-card gx-prose" id="method-what">
+      <h2 class="gx-h2">What "feature importance" means here</h2>
+      <p>Many prediction papers report which input variables drove the model's predictions most. That list is the model's own view of what matters. This explorer collects those lists from published GDM prediction models, translates every variable into one shared vocabulary, and counts how often each variable is used and how often it rises to the top.</p>
+      <p>All predictors had to be available before GDM testing (first visit or early pregnancy). Rankings built on the diagnostic test itself or on information known only later were kept in the record but left out of the counts.</p>
+    </div>
+    <div class="gx-card" id="method-gloss">
+      <h2 class="gx-h2">Importance methods in plain words</h2>
+      <dl class="gx-gloss">
+        <dt>SHAP / Shapley values</dt><dd>Shares out each prediction among the variables, fairly, then averages over women. The most common method here.</dd>
+        <dt>Permutation / drop-column</dt><dd>Shuffles or removes one variable and measures how much worse the model gets.</dd>
+        <dt>Tree-based (gain, impurity)</dt><dd>How much each variable improves the splits inside a random forest or boosted-tree model. Can favour variables with many values.</dd>
+        <dt>Boruta / RFE</dt><dd>Repeatedly drops the weakest variables and keeps the order in which they survive.</dd>
+        <dt>Coefficients and score points</dt><dd>Size of standardised regression coefficients, or points in a clinical score. Comparable only within a paper.</dd>
+      </dl>
+    </div>
+    <div class="gx-card gx-prose" id="method-count">
+      <h2 class="gx-h2">How the counts were made</h2>
+      <ul class="gx-list">
+        <li><b>One ranking per paper.</b> Each paper contributes its main ranking (the eligible model with the earliest timing). Other lists are kept for reference.</li>
+        <li><b>Rank</b> is the variable's position in the authors' own list; ties share a rank. Lists without an order count as "named" only.</li>
+        <li><b>Importance score</b> adds 1/rank across papers (an unordered list of length L gives each item 1/((L+1)/2)). It rewards being near the top often, not effect size.</li>
+        <li><b>Use counts</b> come from the predictors each model reports. Models described only generically ("routine clinical data") add nothing.</li>
+        <li><b>Tiers</b>: Core = in at least 25% of rankings and 15% of models; Established = 10% of either; Emerging = at least one ranking or three models; otherwise Rarely used. Leakage or diagnostic-test variables are Not valid.</li>
+        <li><b>Availability</b>: Routine = collected for most women at booking; Routine-some = routine only in some services; Specialised = research or specialist laboratory tests.</li>
+      </ul>
+    </div>
+    <div class="gx-card gx-prose" id="method-caveats">
+      <h2 class="gx-h2">Read with care</h2>
+      <ul class="gx-list">
+        <li>Rankings from different algorithms and populations are not directly comparable. The counts show consistency of prominence, not effect size.</li>
+        <li>Omics and imaging variables are ranked rarely because few studies measured them, not necessarily because they are weak.</li>
+        <li>Most rankings are partial (top 2–5). Orders shown only in figure images were recorded as "figure only" and never guessed.</li>
+        <li>Machine-learning papers whose abstracts are silent on importance were not all read in full, so some rankings may be missing.</li>
+        <li>Extraction and harmonisation were done by an AI assistant with self-checks, not independent double-coding by two reviewers. Spot-check before publication.</li>
+        <li>The Excel catalogue (GDM_Feature_Importance_Variable_Catalogue.xlsx) is the formula-backed master; edit tier thresholds there.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const GX = window.GX = {
+    sel: null, paper: null,
+    vf: {}, vsort: { k: 'Consensus_score', dir: -1 },
+    pf: {}, rf: {},
+    heat: { n: '30', cols: 'consensus', order: 'year', method: '' },
+    dsort: 'rank', hi: {},
+    TH: { coreRank: 0.25, coreModel: 0.15, est: 0.10 },
+    TIERS: ['Core', 'Established', 'Emerging / context-specific', 'Rarely used', 'Not valid for early prediction'],
+    TSHORT: { 'Core': 'Core', 'Established': 'Established', 'Emerging / context-specific': 'Emerging', 'Rarely used': 'Rarely used', 'Not valid for early prediction': 'Not valid' }
+  };
+  const SVGT = new Set(['svg', 'g', 'rect', 'circle', 'line', 'text', 'path', 'title', 'tspan']);
+  GX.h = (tag, attrs, ...kids) => {
+    const e = SVGT.has(tag) ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === 'text') e.textContent = String(v);
+      else if (k === 'style') { for (const [sk, sv] of Object.entries(v)) if (sv != null) e.style.setProperty(sk, sv); }
+      else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? '' : String(v));
+    }
+    for (const c of kids.flat()) { if (c == null || c === false) continue; e.append(typeof c === 'object' ? c : document.createTextNode(String(c))); }
+    return e;
+  };
+  GX.enc = (s) => String(s).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
+  GX.mk = (tag, src, field, key, val, text, cls) => GX.h(tag, { 'data-source': src, 'data-field': field, 'data-where': key + '=' + GX.enc(val), class: cls, text });
+  GX.pct = (v) => (v == null || v === '') ? '—' : Math.round(v * 100) + '%';
+  GX.num = (v) => (v == null || v === '') ? '—' : String(+v);
+  GX.lc = (s) => { const w = String(s).split(' ')[0]; return /^[A-Z][a-z]+$/.test(w) ? s.charAt(0).toLowerCase() + s.slice(1) : s; };
+  GX.ok = (...ds) => ds.find((d) => d.status !== 'ok');
+  GX.pending = (el, d) => {
+    if (d.status === 'loading') { el.classList.add('dash-skeleton'); el.replaceChildren(); return; }
+    el.classList.remove('dash-skeleton');
+    el.replaceChildren(document.createTextNode(d.status === 'error' ? 'This part could not load its data.' : '—'));
+  };
+  GX.pendingRows = (tbody, d, ncol) => {
+    const wrap = tbody.closest('.gx-tablewrap');
+    if (d.status === 'loading') { if (wrap) wrap.classList.add('dash-skeleton'); tbody.replaceChildren(); return; }
+    if (wrap) wrap.classList.remove('dash-skeleton');
+    tbody.replaceChildren(GX.h('tr', null, GX.h('td', { colspan: ncol, text: d.status === 'error' ? 'This table could not load its data.' : '—' })));
+  };
+  GX.tierStyle = (tier, el) => {
+    const c = dash.colors;
+    el.style.background = ''; el.style.color = ''; el.style.borderColor = ''; el.style.textDecoration = ''; el.style.borderStyle = ''; el.style.boxShadow = '';
+    if (tier === 'Core') { el.style.background = c[0]; el.style.borderColor = c[0]; el.style.color = 'var(--color-bg)'; }
+    else if (tier === 'Established') { el.style.borderColor = c[0]; el.style.boxShadow = 'inset 0 0 0 1px ' + c[0]; }
+    else if (tier === 'Rarely used') { el.style.color = 'var(--color-fg-muted)'; el.style.borderStyle = 'dashed'; }
+    else if (String(tier).startsWith('Not valid')) { el.style.color = 'var(--color-fg-muted)'; el.style.textDecoration = 'line-through'; }
+  };
+  GX.tip = (box) => {
+    const t = GX.h('div', { class: 'gx-tip', hidden: true });
+    box.append(t);
+    return {
+      show(lines, ev) {
+        const b = box.getBoundingClientRect();
+        const x = ev.clientX - b.left, y = ev.clientY - b.top;
+        t.replaceChildren(...lines.filter(Boolean).map((l, i) => GX.h('div', { class: i === 0 ? 'gx-tip-h' : null, text: l })));
+        t.hidden = false;
+        const tw = t.offsetWidth, th = t.offsetHeight;
+        let left = x + 14; if (left + tw > box.clientWidth) left = Math.max(0, x - 14 - tw);
+        let top = y - th - 10; if (top < 0) top = y + 16;
+        t.style.left = left + 'px'; t.style.top = top + 'px';
+      },
+      hide() { t.hidden = true; }
+    };
+  };
+  GX.varRow = (rows) => {
+    if (!GX.sel) { const top = rows.slice().sort((a, b) => (b.Consensus_score || 0) - (a.Consensus_score || 0))[0]; GX.sel = top ? top.Var_ID : null; }
+    return rows.find((r) => r.Var_ID === GX.sel);
+  };
+  GX.paperRow = (rows) => {
+    if (!GX.paper) GX.paper = rows.length ? rows[0].Record_ID : null;
+    return rows.find((r) => r.Record_ID === GX.paper);
+  };
+  GX.redraw = (...names) => names.forEach((n) => dash.draw(n));
+  GX.openTab = (id, link) => {
+    const page = document.getElementById(id);
+    if (!page || !page.classList.contains('gx-page')) return;
+    document.querySelectorAll('.gx-page').forEach((s) => { s.hidden = s.id !== id; });
+    document.querySelectorAll('.gx-tab').forEach((t) => { const on = t.dataset.tab === id; t.classList.toggle('is-on', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; });
+    if (link !== false) dash.setLink(id);
+  };
+  GX.selectVar = (id, go) => {
+    GX.sel = id;
+    if (go) { GX.openTab('variables'); }
+    GX.redraw('vd', 'vbins', 'vstudies', 'vtable');
+    if (go) { const d = document.getElementById(window.innerWidth < 880 ? 'variable-detail' : 'variables'); if (d) d.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+  };
+  GX.selectPaper = (id, go) => {
+    GX.paper = id;
+    if (go) { GX.pf = {}; document.querySelectorAll('#papers .gx-filters select, #papers .gx-filters input').forEach((c) => { c.value = ''; }); GX.openTab('papers'); }
+    GX.redraw('pd', 'plink', 'ptop', 'ptable', 'pcount', 'pmethod');
+    if (go) { const d = document.getElementById(window.innerWidth < 880 ? 'paper-detail' : 'papers'); if (d) d.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+  };
+  GX.filterDomain = (domainId) => {
+    GX.vf = { domain: domainId };
+    document.querySelectorAll('#var-filters input[type=search], #var-filters select').forEach((c) => { c.value = ''; });
+    document.querySelectorAll('#gx-vranked').forEach((c) => { c.checked = false; });
+    GX.openTab('variables');
+    GX.redraw('fdomain', 'favail', 'ftiming', 'fmodif', 'vtable', 'vcount');
+    const d = document.getElementById('variables'); if (d) d.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  };
+
+  dash.calc('tierCounts', {
+    inputs: ['catalogue'], title: 'Variables per evidence tier', description: 'Number of harmonised variables in each tier.',
+    fn: (catalogue) => ['Core', 'Established', 'Emerging / context-specific', 'Rarely used', 'Not valid for early prediction'].map((t) => ({ Tier: t, n: catalogue.filter((r) => r.Tier === t).length }))
+  });
+  dash.calc('methodCounts', {
+    inputs: ['papers'], title: 'Importance methods in the consensus', description: 'Number of consensus rankings by importance-method family.',
+    fn: (papers) => {
+      const m = new Map();
+      papers.filter((p) => p.Status === 'In consensus').forEach((p) => m.set(p.Method_Class, (m.get(p.Method_Class) || 0) + 1));
+      return Array.from(m, ([Method_Class, n]) => ({ Method_Class, n })).sort((a, b) => b.n - a.n || a.Method_Class.localeCompare(b.Method_Class));
+    }
+  });
+  dash.calc('yearCounts', {
+    inputs: ['papers'], title: 'Importance papers by year', description: 'Number of papers reporting an importance analysis, by publication year and consensus status.',
+    fn: (papers) => {
+      const years = Array.from(new Set(papers.map((p) => p.Year).filter((y) => y != null))).sort((a, b) => a - b);
+      return years.map((y) => ({ Year: y, n: papers.filter((p) => p.Year === y).length, in_consensus: papers.filter((p) => p.Year === y && p.Status === 'In consensus').length }));
+    }
+  });
+  dash.calc('rankBins', {
+    inputs: ['ranks'], title: 'Rank positions per variable', description: 'For each variable, how many consensus rankings put it at each position (best position per paper).',
+    fn: (ranks) => {
+      const bins = ['#1', '#2', '#3', '#4–5', '#6–10', '#11+', 'Named, no order'];
+      const binOf = (r) => r == null ? 6 : r === 1 ? 0 : r === 2 ? 1 : r === 3 ? 2 : r <= 5 ? 3 : r <= 10 ? 4 : 5;
+      const out = new Map();
+      ranks.filter((r) => r.Status === 'In consensus' && r.Best_In_Paper === 'Yes').forEach((r) => {
+        if (!out.has(r.Var_ID)) out.set(r.Var_ID, bins.map(() => 0));
+        out.get(r.Var_ID)[binOf(r.Rank)] += 1;
+      });
+      const rows = [];
+      out.forEach((counts, Var_ID) => counts.forEach((n, i) => rows.push({ Key: Var_ID + '|' + i, Var_ID, Bin: bins[i], Order: i, n })));
+      return rows;
+    }
+  });
+})();
+</script>
+
+<script>
+(() => {
+  const GX = window.GX;
+  // tabs
+  document.querySelectorAll('.gx-tab').forEach((t, i, all) => {
+    t.addEventListener('click', () => GX.openTab(t.dataset.tab));
+    t.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const n = all[(i + (e.key === 'ArrowRight' ? 1 : all.length - 1)) % all.length];
+      n.focus(); GX.openTab(n.dataset.tab);
+    });
+  });
+  const start = (location.hash || '').slice(1);
+  if (start) GX.openTab(start, false);
+
+  // legend swatches and static tier chips
+  document.querySelectorAll('[data-sw]').forEach((e) => {
+    const c = dash.colors[+e.dataset.sw];
+    if (e.dataset.swline) { e.style.background = 'transparent'; e.style.border = '1.5px dashed ' + c; return; }
+    e.style.background = c;
+    if (e.dataset.swop) e.style.opacity = e.dataset.swop;
+    if (e.dataset.swlight) { e.style.opacity = '0.4'; e.style.boxShadow = 'inset 0 0 0 2px ' + c; }
+  });
+  document.querySelectorAll('[data-tierchip]').forEach((e) => GX.tierStyle(e.dataset.tierchip, e));
+
+  // variable filters
+  document.querySelectorAll('#gx-vsearch').forEach((i) => i.addEventListener('input', () => { GX.vf.q = i.value; GX.redraw('vtable', 'vcount'); }));
+  document.querySelectorAll('#gx-ftier').forEach((s) => s.addEventListener('change', () => { GX.vf.tier = s.value; GX.redraw('vtable', 'vcount'); }));
+  document.querySelectorAll('#gx-vranked').forEach((c) => c.addEventListener('change', () => { GX.vf.ranked = c.checked; GX.redraw('vtable', 'vcount'); }));
+  document.querySelectorAll('#gx-vreset').forEach((b) => b.addEventListener('click', () => {
+    GX.vf = {};
+    document.querySelectorAll('#var-filters input[type=search], #gx-ftier').forEach((c) => { c.value = ''; });
+    document.querySelectorAll('#gx-vranked').forEach((c) => { c.checked = false; });
+    GX.redraw('fdomain', 'favail', 'ftiming', 'fmodif', 'vtable', 'vcount');
+  }));
+  document.querySelectorAll('#var-table th[data-sort]').forEach((th) => {
+    th.tabIndex = 0;
+    const go = () => {
+      const k = th.dataset.sort;
+      GX.vsort = GX.vsort.k === k ? { k, dir: -GX.vsort.dir } : { k, dir: (k === 'Short' || k === 'Tier' || k === 'Median_rank') ? 1 : -1 };
+      document.querySelectorAll('#var-table th[data-sort]').forEach((o) => { if (o === th) o.setAttribute('aria-sort', GX.vsort.dir > 0 ? 'ascending' : 'descending'); else o.removeAttribute('aria-sort'); });
+      GX.redraw('vtable');
+    };
+    th.addEventListener('click', go);
+    th.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
+
+  // paper filters
+  document.querySelectorAll('#gx-psearch').forEach((i) => i.addEventListener('input', () => { GX.pf.q = i.value; GX.redraw('ptable', 'pcount'); }));
+  document.querySelectorAll('#gx-pstatus').forEach((s) => s.addEventListener('change', () => { GX.pf.status = s.value; GX.redraw('ptable', 'pcount'); }));
+  document.querySelectorAll('#gx-paccess').forEach((s) => s.addEventListener('change', () => { GX.pf.access = s.value; GX.redraw('ptable', 'pcount'); }));
+
+  // record filters
+  document.querySelectorAll('#gx-rsearch').forEach((i) => i.addEventListener('input', () => { GX.rf.q = i.value; GX.redraw('rtable', 'rcount'); }));
+  document.querySelectorAll('#gx-rdec').forEach((s) => s.addEventListener('change', () => { GX.rf.dec = s.value; GX.redraw('rtable', 'rcount'); }));
+
+  // heatmap + domain controls
+  [['#gx-hn', 'n'], ['#gx-hcols', 'cols'], ['#gx-horder', 'order']].forEach(([sel, k]) => document.querySelectorAll(sel).forEach((s) => s.addEventListener('change', () => { GX.heat[k] = s.value; GX.redraw('heat'); })));
+  document.querySelectorAll('#gx-dsort').forEach((s) => s.addEventListener('change', () => { GX.dsort = s.value; GX.redraw('ddumb'); }));
+
+  // print every tab
+  let prev = null;
+  window.addEventListener('beforeprint', () => { if (prev) return; prev = Array.from(document.querySelectorAll('.gx-page'), (s) => s.hidden); document.querySelectorAll('.gx-page').forEach((s) => { s.hidden = false; }); });
+  window.addEventListener('afterprint', () => { if (!prev) return; document.querySelectorAll('.gx-page').forEach((s, i) => { s.hidden = prev[i]; }); prev = null; });
+})();
+</script>
+
+<script>
+(() => {
+  const GX = window.GX, h = GX.h;
+  const SUM = () => { const s = dash.data('summary'); return s.status === 'ok' ? Object.fromEntries(s.data.map((r) => [r.Metric_ID, r.Value])) : {}; };
+
+  // ---------- small text drawings ----------
+  dash.draw('kv', (el) => {
+    const d = dash.data('summary');
+    if (d.status !== 'ok') { GX.pending(el, d); return; }
+    el.classList.remove('dash-skeleton');
+    const r = d.data.find((x) => x.Metric_ID === el.dataset.k);
+    el.textContent = r ? d3.format(',')(r.Value) : '—';
+  });
+  dash.draw('tc', (el) => {
+    const d = dash.data('tierCounts');
+    if (d.status !== 'ok') { GX.pending(el, d); return; }
+    el.classList.remove('dash-skeleton');
+    const r = (d.data || []).find((x) => x.Tier === el.dataset.k);
+    el.textContent = r ? String(r.n) : '—';
+  });
+  dash.draw('lead', (el) => {
+    const d = dash.data('catalogue');
+    if (d.status !== 'ok') { GX.pending(el, d); return; }
+    el.classList.remove('dash-skeleton');
+    const rows = d.data.filter((r) => !String(r.Tier).startsWith('Not valid'));
+    const best = (f) => rows.reduce((a, b) => ((b[f] || 0) > (a[f] || 0) ? b : a));
+    const k = el.dataset.k;
+    const r = k.startsWith('rank1') ? best('Rank1_n') : best('Models_n');
+    const field = k === 'rank1n' ? 'Rank1_n' : k === 'usedn' ? 'Models_n' : 'Short';
+    el.replaceChildren(GX.mk('span', 'catalogue', field, 'Var_ID', r.Var_ID, field === 'Short' ? GX.lc(r.Short) : String(r[field])));
+  });
+  dash.draw('corelist', (el) => {
+    const d = dash.data('catalogue');
+    if (d.status !== 'ok') { GX.pending(el, d); return; }
+    el.classList.remove('dash-skeleton');
+    const core = d.data.filter((r) => r.Tier === 'Core').sort((a, b) => b.Consensus_score - a.Consensus_score);
+    const parts = [];
+    core.forEach((r, i) => {
+      if (i > 0) parts.push(i === core.length - 1 ? ' and ' : ', ');
+      parts.push(h('button', { class: 'gx-link', type: 'button', text: GX.lc(r.Short), onclick: () => GX.selectVar(r.Var_ID, true) }));
+    });
+    el.replaceChildren(...(parts.length ? parts : ['—']));
+  });
+
+  // ---------- overview ----------
+  dash.draw('funnel', (el) => {
+    const d = dash.data('summary');
+    if (d.status !== 'ok') { GX.pending(el, d); return; }
+    el.classList.remove('dash-skeleton');
+    const ids = ['screened', 'eligible', 'fi_records', 'usable', 'consensus'];
+    const rows = ids.map((id) => d.data.find((r) => r.Metric_ID === id)).filter(Boolean);
+    const max = d3.max(rows, (r) => r.Value) || 1;
+    el.replaceChildren(...rows.map((r) => h('div', { class: 'gx-frow' },
+      h('span', { text: r.Metric }),
+      h('div', { class: 'gx-track' }, h('div', { class: 'gx-fill', style: { width: (100 * r.Value / max) + '%', background: dash.colors[0] } })),
+      GX.mk('b', 'summary', 'Value', 'Metric_ID', r.Metric_ID, d3.format(',')(r.Value), 'gx-val'),
+      h('span', { class: 'gx-cap', text: r.Note })
+    )));
+  });
+
+  dash.draw('toplist', (el) => {
+    const d = dash.data('catalogue');
+    if (d.status !== 'ok') { GX.pending(el, d); return; }
+    el.classList.remove('dash-skeleton');
+    const S = SUM();
+    const rows = d.data.filter((r) => r.Tier === 'Core' || r.Tier === 'Established').sort((a, b) => b.Consensus_score - a.Consensus_score);
+    el.replaceChildren(...rows.map((r) => {
+      const name = h('div', null,
+        h('button', { class: 'gx-link gx-name', type: 'button', text: r.Short, onclick: () => GX.selectVar(r.Var_ID, true) }), ' ',
+        (() => { const c = h('span', { class: 'gx-chip', text: GX.TSHORT[r.Tier] }); GX.tierStyle(r.Tier, c); return c; })(),
+        h('div', { class: 'gx-cap', text: r.Domain }));
+      const bar = (pct, n, of, field, ci) => h('div', { class: 'gx-tbar' },
+        h('div', { class: 'gx-track' }, h('div', { class: 'gx-fill', style: { width: (100 * (pct || 0)) + '%', background: dash.colors[ci] } })),
+        h('span', null, GX.mk('b', 'catalogue', field + '_pct', 'Var_ID', r.Var_ID, GX.pct(pct)), ' (', GX.mk('span', 'catalogue', field + '_n', 'Var_ID', r.Var_ID, String(n ?? 0)), '/' + (of ?? '?') + ')'));
+      return h('div', { class: 'gx-trow' }, name, h('div', { class: 'gx-tbars' }, bar(r.Rankings_pct, r.Rankings_n, S.consensus, 'Rankings', 0), bar(r.Models_pct, r.Models_n, S.models, 'Models', 1)));
+    }));
+  });
+
+  // ---------- variable filters (choices from data) ----------
+  const optDraw = (name, field, all, key, extra) => dash.draw(name, (sel) => {
+    const d = dash.data('catalogue');
+    const rows = d.status === 'ok' ? d.data : [];
+    let vals = Array.from(new Set(rows.map((r) => r[field]).filter((v) => v != null && v !== '')));
+    vals = extra ? extra(vals, rows) : vals.sort();
+    sel.replaceChildren(new Option(all, ''), ...vals.map((v) => Array.isArray(v) ? new Option(v[1], v[0]) : new Option(v, v)));
+    sel.value = GX[key.split('.')[0]][key.split('.')[1]] || '';
+    sel.onchange = () => { GX[key.split('.')[0]][key.split('.')[1]] = sel.value; if (key.startsWith('vf.')) GX.redraw('vtable', 'vcount'); else GX.redraw('scatter'); };
+  });
+  const domainChoices = (vals, rows) => Array.from(new Map(rows.map((r) => [r.Domain_ID, r.Domain]))).sort((a, b) => a[0].localeCompare(b[0]));
+  optDraw('fdomain', 'Domain_ID', 'All categories', 'vf.domain', domainChoices);
+  optDraw('favail', 'Availability', 'Any availability', 'vf.avail');
+  optDraw('ftiming', 'Timing', 'Any timing', 'vf.timing');
+  optDraw('fmodif', 'Modifiable', 'Modifiable or not', 'vf.modif');
+  optDraw('sdomain', 'Domain_ID', 'No highlight', 'hi.domain', domainChoices);
+
+  // ---------- variable table ----------
+  GX.filterVars = (rows) => {
+    const f = GX.vf, q = (f.q || '').trim().toLowerCase();
+    return rows.filter((r) => (!f.domain || r.Domain_ID === f.domain) && (!f.tier || r.Tier === f.tier) && (!f.avail || r.Availability === f.avail)
+      && (!f.timing || r.Timing === f.timing) && (!f.modif || r.Modifiable === f.modif) && (!f.ranked || (r.Rankings_n || 0) > 0)
+      && (!q || [r.Variable, r.Plain, r.Reported_as, r.Domain, r.Subdomain].join(' ').toLowerCase().includes(q)));
+  };
+  dash.draw('vcount', (el) => {
+    const d = dash.data('catalogue');
+    if (d.status !== 'ok') { GX.pending(el, d); return; }
+    el.classList.remove('dash-skeleton');
+    el.textContent = String(GX.filterVars(d.data).length);
+  });
+  dash.draw('vtable', (tbody) => {
+    const d = dash.data('catalogue');
+    if (d.status !== 'ok') { GX.pendingRows(tbody, d, 7); return; }
+    const wrap = tbody.closest('.gx-tablewrap'); if (wrap) wrap.classList.remove('dash-skeleton');
+    GX.varRow(d.data);
+    const rows = GX.filterVars(d.data);
+    const { k, dir } = GX.vsort;
+    const tierIx = (t) => GX.TIERS.indexOf(t);
+    rows.sort((a, b) => {
+      let av = a[k], bv = b[k];
+      if (k === 'Tier') { av = tierIx(av); bv = tierIx(bv); }
+      const an = av == null || av === '', bn = bv == null || bv === '';
+      if (an || bn) return an && bn ? 0 : an ? 1 : -1;
+      const c = typeof av === 'string' ? av.localeCompare(bv) : av - bv;
+      return c * dir || (b.Consensus_score - a.Consensus_score);
+    });
+    const maxM = d3.max(d.data, (r) => r.Models_n) || 1, maxR = d3.max(d.data, (r) => r.Rankings_n) || 1;
+    if (!rows.length) { tbody.replaceChildren(h('tr', null, h('td', { colspan: 7, text: 'No variables match these filters.' }))); return; }
+    tbody.replaceChildren(...rows.map((r) => {
+      const chip = h('span', { class: 'gx-chip', text: GX.TSHORT[r.Tier] }); GX.tierStyle(r.Tier, chip);
+      const tr = h('tr', { 'data-key': GX.enc(r.Var_ID), class: r.Var_ID === GX.sel ? 'is-sel' : null, tabindex: 0, 'aria-label': r.Short },
+        h('td', null, h('div', { class: 'gx-name', text: r.Short }), h('div', { class: 'gx-cap', text: r.Domain })),
+        h('td', null, chip),
+        h('td', { class: 'gx-r' }, String(r.Models_n ?? 0), h('div', { class: 'gx-mbar', style: { width: (60 * (r.Models_n || 0) / maxM) + 'px', background: dash.colors[1] } })),
+        h('td', { class: 'gx-r' }, String(r.Rankings_n ?? 0), h('div', { class: 'gx-mbar', style: { width: (60 * (r.Rankings_n || 0) / maxR) + 'px', background: dash.colors[0] } })),
+        h('td', { class: 'gx-r', text: String(r.Rank1_n ?? 0) }),
+        h('td', { class: 'gx-r', text: GX.num(r.Median_rank) }),
+        h('td', { class: 'gx-r', text: r.Consensus_score == null ? '—' : d3.format('.2f')(r.Consensus_score) }));
+      tr.addEventListener('click', () => GX.selectVar(r.Var_ID, false));
+      tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') GX.selectVar(r.Var_ID, false); });
+      return tr;
+    }));
+  });
+
+  // ---------- variable detail ----------
+  dash.draw('vd', (el) => {
+    const d = dash.data('catalogue');
+    if (d.status !== 'ok') { GX.pending(el, d); return; }
+    el.classList.remove('dash-skeleton');
+    const r = GX.varRow(d.data), k = el.dataset.k;
+    if (!r) { el.textContent = '—'; return; }
+    const v = r[k];
+    let txt;
+    if (k.endsWith('_pct')) {
+      const S = SUM();
+      txt = GX.pct(v) + (k === 'Models_pct' ? ' of ' + (S.models ?? '?') + ' models' : ' of ' + (S.consensus ?? '?') + ' rankings');
+    } else if (k === 'Consensus_score') txt = v == null ? '—' : d3.format('.2f')(v);
+    else if (k === 'Median_rank') txt = GX.num(v);
+    else txt = (v == null || v === '') ? '—' : String(v);
+    if (k === 'Tier') GX.tierStyle(r.Tier, el);
+    if (k.endsWith('_pct')) el.replaceChildren(GX.mk('span', 'catalogue', k, 'Var_ID', r.Var_ID, GX.pct(v)), txt.slice(GX.pct(v).length));
+    else el.replaceChildren(GX.mk('span', 'catalogue', k, 'Var_ID', r.Var_ID, txt));
+  });
+
+  dash.draw('vbins', (el) => {
+    const d = dash.data('rankBins'), c = dash.data('catalogue');
+    const bad = GX.ok(d, c); if (bad) { GX.pending(el, bad); return; }
+    el.classList.remove('dash-skeleton');
+    GX.varRow(c.data);
+    const bins = ['#1', '#2', '#3', '#4–5', '#6–10', '#11+', 'Named, no order'];
+    const rows = bins.map((b, i) => (d.data || []).find((r) => r.Var_ID === GX.sel && r.Order === i) || { Bin: b, n: 0, Key: GX.sel + '|' + i });
+    const total = d3.sum(rows, (r) => r.n);
+    el.replaceChildren();
+    if (!total) { el.append(h('p', { class: 'gx-cap', text: 'Not named in any consensus ranking.' })); return; }
+    const W = Math.max(240, el.clientWidth), H = 130, m = { t: 16, r: 4, b: 34, l: 4 };
+    const x = d3.scaleBand().domain(bins).range([m.l, W - m.r]).padding(0.25);
+    const y = d3.scaleLinear().domain([0, Math.max(3, d3.max(rows, (r) => r.n))]).range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+      .attr('aria-label', 'Bar chart of how often the selected variable appears at each rank position: ' + rows.map((r) => r.Bin + ' ' + r.n).join(', '));
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', H - m.b).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)');
+    const g = svg.selectAll('g.b').data(rows).join('g').attr('class', 'b');
+    g.append('path').attr('d', (r) => {
+      const x0 = x(r.Bin), w = x.bandwidth(), y0 = y(r.n), y1 = H - m.b, rr = Math.min(4, w / 2, (y1 - y0));
+      if (r.n === 0) return '';
+      return `M${x0},${y1}V${y0 + rr}Q${x0},${y0} ${x0 + rr},${y0}H${x0 + w - rr}Q${x0 + w},${y0} ${x0 + w},${y0 + rr}V${y1}Z`;
+    }).style('fill', (r) => r.Bin.startsWith('Named') ? 'var(--cds-chart-muted)' : dash.colors[0]);
+    g.append('text').attr('x', (r) => x(r.Bin) + x.bandwidth() / 2).attr('y', (r) => y(r.n) - 4).attr('text-anchor', 'middle')
+      .style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--color-fg)').style('font-variant-numeric', 'tabular-nums')
+      .text((r) => r.n ? r.n : '');
+    g.append('text').attr('x', (r) => x(r.Bin) + x.bandwidth() / 2).attr('y', H - m.b + 14).attr('text-anchor', 'middle')
+      .style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--cds-text-secondary)').text((r) => r.Bin.startsWith('Named') ? 'named' : r.Bin);
+  });
+
+  dash.draw('vstudies', (el) => {
+    const R = dash.data('ranks'), P = dash.data('papers'), C = dash.data('catalogue');
+    const bad = GX.ok(R, P, C); if (bad) { GX.pending(el, bad); return; }
+    el.classList.remove('dash-skeleton');
+    GX.varRow(C.data);
+    const pm = new Map(P.data.map((p) => [p.Record_ID, p]));
+    const rows = R.data.filter((r) => r.Var_ID === GX.sel && r.Best_In_Paper === 'Yes')
+      .sort((a, b) => (a.Status === b.Status ? 0 : a.Status === 'In consensus' ? -1 : 1) || ((a.Rank ?? 99) - (b.Rank ?? 99)) || a.Study.localeCompare(b.Study));
+    if (!rows.length) { el.replaceChildren(h('li', { class: 'gx-cap', text: 'No importance ranking names this variable.' })); return; }
+    el.replaceChildren(...rows.map((r) => {
+      const p = pm.get(r.Record_ID) || {};
+      return h('li', null,
+        h('button', { class: 'gx-link', type: 'button', text: r.Study, onclick: () => GX.selectPaper(r.Record_ID, true) }), ' — ',
+        r.Rank == null ? h('span', { text: 'named (list of ' + r.List_Length + ', no order)' }) : h('span', null, '#', GX.mk('b', 'ranks', 'Rank', 'Row_ID', r.Row_ID, String(r.Rank)), ' of ' + r.List_Length),
+        h('div', { class: 'gx-cap', text: [p.Method_Class, '"' + r.Reported_Variable + '"', r.Status === 'Excluded' ? 'excluded from consensus' : null].filter(Boolean).join(' · ') }));
+    }));
+  });
+
+  // ---------- categories ----------
+  dash.draw('ddumb', (el) => {
+    const d = dash.data('domains');
+    if (d.status !== 'ok') { GX.pending(el, d); return; }
+    el.classList.remove('dash-skeleton');
+    const rows = d.data.slice();
+    const s = GX.dsort;
+    rows.sort((a, b) => s === 'num' ? a.Domain_No - b.Domain_No : s === 'use' ? b.Models_pct - a.Models_pct : s === 'gap' ? (b.Rankings_pct - b.Models_pct) - (a.Rankings_pct - a.Models_pct) : (b.Rankings_pct - a.Rankings_pct) || (b.Models_pct - a.Models_pct));
+    let tip = null;
+    el.replaceChildren(...rows.map((r) => {
+      const a = 100 * (r.Models_pct || 0), b = 100 * (r.Rankings_pct || 0);
+      const row = h('div', { class: 'gx-drow', role: 'button', tabindex: 0, 'aria-label': r.Domain + ': used in ' + GX.pct(r.Models_pct) + ' of models, named in ' + GX.pct(r.Rankings_pct) + ' of rankings. Select to list its variables.' },
+        h('div', null, h('div', { class: 'gx-name', text: r.Domain }), h('div', { class: 'gx-cap', text: 'Top: ' + (r.Top_Variable || '—') + ' · ' + r.Variables_n + ' variables' })),
+        h('div', { class: 'gx-dtrack' },
+          h('div', { class: 'gx-dline', style: { left: Math.min(a, b) + '%', width: Math.abs(a - b) + '%' } }),
+          h('div', { class: 'gx-ddot', style: { left: a + '%', background: dash.colors[1] } }),
+          h('div', { class: 'gx-ddot', style: { left: b + '%', background: dash.colors[0] } })),
+        h('div', { class: 'gx-dvals' }, GX.mk('div', 'domains', 'Rankings_pct', 'Domain_ID', r.Domain_ID, GX.pct(r.Rankings_pct) + ' ranked'), GX.mk('div', 'domains', 'Models_pct', 'Domain_ID', r.Domain_ID, GX.pct(r.Models_pct) + ' used')));
+      row.addEventListener('pointermove', (ev) => tip.show([r.Domain, r.Plain, 'Used in ' + r.Models_n + ' models (' + GX.pct(r.Models_pct) + ')', 'Named in ' + r.Rankings_n + ' rankings (' + GX.pct(r.Rankings_pct) + ')', 'Ranked #1 in ' + r.Rank1_n + ' · ' + r.Core_Est_n + ' Core/Established variables'], ev));
+      row.addEventListener('pointerleave', () => tip.hide());
+      row.addEventListener('click', () => GX.filterDomain(r.Domain_ID));
+      row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); GX.filterDomain(r.Domain_ID); } });
+      return row;
+    }));
+    tip = GX.tip(el);
+  });
+
+  dash.draw('dcards', (el) => {
+    const C = dash.data('catalogue'), D = dash.data('domains');
+    const bad = GX.ok(C, D); if (bad) { GX.pending(el, bad); return; }
+    el.classList.remove('dash-skeleton');
+    const doms = D.data.slice().sort((a, b) => a.Domain_No - b.Domain_No);
+    el.replaceChildren(...doms.map((dm) => {
+      const vars = C.data.filter((r) => r.Domain_ID === dm.Domain_ID).sort((a, b) => (b.Consensus_score - a.Consensus_score) || (b.Models_n - a.Models_n));
+      return h('div', { class: 'gx-card gx-dcard' },
+        h('h4', null, h('button', { class: 'gx-link', type: 'button', text: dm.Domain_No + '. ' + dm.Domain, onclick: () => GX.filterDomain(dm.Domain_ID) })),
+        h('p', { class: 'gx-cap', text: dm.Plain }),
+        h('div', { class: 'gx-chips' }, ...vars.map((r) => {
+          const b = h('button', { class: 'gx-chip', type: 'button', text: r.Short, 'aria-label': r.Short + ', ' + r.Tier + ', used in ' + r.Models_n + ' models, named in ' + r.Rankings_n + ' rankings', onclick: () => GX.selectVar(r.Var_ID, true) });
+          GX.tierStyle(r.Tier, b); return b;
+        })));
+    }));
+  });
+
+  // ---------- used vs important ----------
+  dash.draw('scatter', (el) => {
+    const d = dash.data('catalogue');
+    if (d.status !== 'ok') { GX.pending(el, d); return; }
+    el.classList.remove('dash-skeleton');
+    const S = SUM();
+    const rows = d.data.filter((r) => !String(r.Tier).startsWith('Not valid'));
+    const hi = GX.hi.domain || '';
+    const W = Math.max(280, el.clientWidth), H = Math.round(Math.min(500, Math.max(320, W * 0.6)));
+    const m = { t: 10, r: 12, b: 26, l: 40 };
+    const x = d3.scaleLinear().domain([0, Math.max(0.2, d3.max(rows, (r) => r.Models_pct) * 1.06)]).nice().range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([0, Math.max(0.3, d3.max(rows, (r) => r.Rankings_pct) * 1.06)]).nice().range([H - m.b, m.t]);
+    const rr = d3.scaleSqrt().domain([0, d3.max(rows, (r) => r.Rank1_n) || 1]).range([4, 14]);
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+      .attr('aria-label', 'Scatter plot of ' + rows.length + ' variables: share of models using each one (horizontal) against share of importance rankings naming it (vertical).');
+    svg.append('g').attr('class', 'gx-grid').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 100))).tickFormat(d3.format('.0%')).tickSize(-(H - m.t - m.b)).tickPadding(6));
+    svg.append('g').attr('class', 'gx-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('.0%')).tickSize(-(W - m.l - m.r)).tickPadding(6));
+    svg.append('rect').attr('x', x(GX.TH.coreModel)).attr('y', m.t).attr('width', Math.max(0, W - m.r - x(GX.TH.coreModel))).attr('height', Math.max(0, y(GX.TH.coreRank) - m.t)).style('fill', dash.colors[0]).style('opacity', 0.07);
+    svg.append('line').attr('x1', x(GX.TH.est)).attr('x2', x(GX.TH.est)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '4 4');
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(GX.TH.est)).attr('y2', y(GX.TH.est)).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '4 4');
+    const rankOf = { 'Core': 3, 'Established': 2 };
+    const pts = rows.slice().sort((a, b) => ((hi ? (a.Domain_ID === hi) - (b.Domain_ID === hi) : 0)) || ((rankOf[a.Tier] || 0) - (rankOf[b.Tier] || 0)) || ((b.Rank1_n || 0) - (a.Rank1_n || 0)));
+    const fill = (r) => r.Tier === 'Core' ? dash.colors[0] : r.Tier === 'Established' ? dash.colors[0] : 'var(--cds-chart-muted)';
+    const dim = (r) => hi && r.Domain_ID !== hi;
+    svg.append('g').selectAll('circle').data(pts).join('circle')
+      .attr('cx', (r) => x(r.Models_pct || 0)).attr('cy', (r) => y(r.Rankings_pct || 0)).attr('r', (r) => rr(r.Rank1_n || 0))
+      .style('fill', fill).style('fill-opacity', (r) => dim(r) ? 0.12 : r.Tier === 'Established' ? 0.45 : r.Tier === 'Core' ? 1 : 0.8)
+      .style('stroke', (r) => r.Tier === 'Established' && !dim(r) ? dash.colors[0] : 'var(--color-bg)').style('stroke-width', 2)
+      .attr('data-source', 'catalogue').attr('data-field', 'Rankings_pct').attr('data-where', (r) => 'Var_ID=' + r.Var_ID);
+    // direct labels
+    const labelled = pts.filter((r) => hi ? (r.Domain_ID === hi && ((r.Rankings_n || 0) > 0 || (r.Models_n || 0) >= 3)) : (r.Tier === 'Core' || (r.Tier === 'Established' && W >= 520)));
+    const boxes = [];
+    const lg = svg.append('g');
+    labelled.slice().sort((a, b) => b.Consensus_score - a.Consensus_score).forEach((r) => {
+      const cx = x(r.Models_pct || 0), cy = y(r.Rankings_pct || 0), rad = rr(r.Rank1_n || 0);
+      const t = lg.append('text').text(r.Short).style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--color-fg)').style('paint-order', 'stroke').style('stroke', 'var(--color-bg)').style('stroke-width', 3);
+      const tw = t.node().getComputedTextLength() || r.Short.length * 6.5, th = 12;
+      const cands = [[cx + rad + 4, cy + 4, 'start'], [cx - rad - 4, cy + 4, 'end'], [cx, cy - rad - 5, 'middle'], [cx, cy + rad + 13, 'middle']];
+      let ok = null;
+      for (const [lx, ly, anc] of cands) {
+        const x0 = anc === 'start' ? lx : anc === 'end' ? lx - tw : lx - tw / 2;
+        const bx = { x0, x1: x0 + tw, y0: ly - th + 2, y1: ly + 2 };
+        if (bx.x0 < m.l || bx.x1 > W - m.r || bx.y0 < m.t || bx.y1 > H - m.b) continue;
+        if (boxes.some((o) => !(bx.x1 < o.x0 || bx.x0 > o.x1 || bx.y1 < o.y0 || bx.y0 > o.y1))) continue;
+        if (pts.some((p) => p !== r && (p.Tier === 'Core' || p.Tier === 'Established') && Math.abs(x(p.Models_pct || 0) - (bx.x0 + bx.x1) / 2) < tw / 2 + 2 && Math.abs(y(p.Rankings_pct || 0) - (bx.y0 + bx.y1) / 2) < 8)) continue;
+        ok = [lx, ly, anc, bx]; break;
+      }
+      if (!ok) { t.remove(); return; }
+      t.attr('x', ok[0]).attr('y', ok[1]).attr('text-anchor', ok[2]);
+      boxes.push(ok[3]);
+    });
+    // hover via nearest point
+    const tip = GX.tip(el);
+    const ring = svg.append('circle').style('fill', 'none').style('stroke', 'var(--color-fg)').style('stroke-width', 1.5).style('pointer-events', 'none').attr('r', 0);
+    const del = d3.Delaunay.from(pts, (r) => x(r.Models_pct || 0), (r) => y(r.Rankings_pct || 0));
+    let cur = null;
+    svg.append('rect').attr('x', 0).attr('y', 0).attr('width', W).attr('height', H).style('fill', 'transparent').style('cursor', 'pointer')
+      .on('pointermove', (ev) => {
+        const [px, py] = d3.pointer(ev); const i = del.find(px, py); const r = pts[i];
+        const dx = x(r.Models_pct || 0) - px, dy = y(r.Rankings_pct || 0) - py;
+        if (Math.hypot(dx, dy) > 36) { cur = null; ring.attr('r', 0); tip.hide(); return; }
+        cur = r;
+        ring.attr('cx', x(r.Models_pct || 0)).attr('cy', y(r.Rankings_pct || 0)).attr('r', rr(r.Rank1_n || 0) + 3);
+        tip.show([r.Short, GX.TSHORT[r.Tier] + ' · ' + r.Domain, 'Used in ' + r.Models_n + ' of ' + (S.models ?? '?') + ' models (' + GX.pct(r.Models_pct) + ')', 'Named in ' + r.Rankings_n + ' of ' + (S.consensus ?? '?') + ' rankings (' + GX.pct(r.Rankings_pct) + ')', 'Ranked #1: ' + r.Rank1_n + ' · in a top 3: ' + r.Top3_n, 'Select for details'], ev);
+      })
+      .on('pointerleave', () => { cur = null; ring.attr('r', 0); tip.hide(); })
+      .on('click', () => { if (cur) GX.selectVar(cur.Var_ID, true); });
+  });
+
+  // ---------- heatmap ----------
+  dash.draw('hmethod', (sel) => {
+    const d = dash.data('papers');
+    const vals = d.status === 'ok' ? Array.from(new Set(d.data.filter((p) => p.Status !== 'No ranking reported').map((p) => p.Method_Class))).sort() : [];
+    sel.replaceChildren(new Option('All methods', ''), ...vals.map((v) => new Option(v, v)));
+    sel.value = GX.heat.method || '';
+    sel.onchange = () => { GX.heat.method = sel.value; GX.redraw('heat'); };
+  });
+  const opOf = (rank) => rank == null ? 0 : rank === 1 ? 1 : rank === 2 ? 0.78 : rank === 3 ? 0.6 : rank <= 5 ? 0.45 : rank <= 10 ? 0.3 : 0.16;
+  dash.draw('heat', (el) => {
+    const R = dash.data('ranks'), P = dash.data('papers'), C = dash.data('catalogue');
+    const bad = GX.ok(R, P, C); if (bad) { GX.pending(el, bad); return; }
+    el.classList.remove('dash-skeleton');
+    const o = GX.heat;
+    let papers = P.data.filter((p) => p.Status === 'In consensus' || (o.cols === 'all' && p.Status === 'Excluded'));
+    if (o.method) papers = papers.filter((p) => p.Method_Class === o.method);
+    const cells = R.data.filter((r) => r.Best_In_Paper === 'Yes');
+    const nOf = new Map(); cells.forEach((r) => nOf.set(r.Record_ID, (nOf.get(r.Record_ID) || 0) + 1));
+    papers.sort((a, b) => o.order === 'method' ? (a.Method_Class.localeCompare(b.Method_Class) || a.Year - b.Year) : o.order === 'size' ? ((nOf.get(b.Record_ID) || 0) - (nOf.get(a.Record_ID) || 0)) : (a.Year - b.Year || a.Study.localeCompare(b.Study)));
+    const pid = new Set(papers.map((p) => p.Record_ID));
+    const use = cells.filter((r) => pid.has(r.Record_ID));
+    const present = new Set(use.map((r) => r.Var_ID));
+    let vars = C.data.filter((v) => present.has(v.Var_ID)).sort((a, b) => (b.Consensus_score - a.Consensus_score) || (b.Rankings_n - a.Rankings_n) || a.Short.localeCompare(b.Short));
+    if (o.n !== 'all') vars = vars.slice(0, +o.n);
+    el.replaceChildren();
+    if (!papers.length || !vars.length) { el.append(h('p', { class: 'gx-cap', text: 'No rankings match this method.' })); return; }
+    const W0 = el.clientWidth || 600;
+    const row = h('div', { style: { display: 'flex', 'align-items': 'flex-start' } });
+    const scroller = h('div', { class: 'gx-hscroll', style: { flex: '1 1 auto', 'min-width': '0' } });
+    el.append(row);
+    const lsvg = d3.select(row).append('svg').style('flex', '0 0 auto');
+    row.append(scroller);
+    const svg = d3.select(scroller).append('svg').attr('role', 'img')
+      .attr('aria-label', 'Heatmap of rank positions: ' + vars.length + ' variables (rows) across ' + papers.length + ' papers (columns). Darker cells are ranked higher.');
+    const meas = lsvg.append('g').style('font-size', 'var(--cds-font-size-caption)');
+    const tw = (s) => { const t = meas.append('text').text(s); const w = t.node().getComputedTextLength() || s.length * 6.5; t.remove(); return w; };
+    const L = Math.min(Math.max(110, W0 * 0.42), 240, d3.max(vars, (v) => tw(v.Short)) + 12);
+    const fit = (s) => { if (tw(s) <= L - 12) return s; let t = s; while (t.length > 3 && tw(t + '…') > L - 12) t = t.slice(0, -1); return t.trimEnd() + '…'; };
+    const colLabel = (p) => p.Study + (p.Status === 'Excluded' ? ' (excl.)' : '');
+    const maxC = d3.max(papers, (p) => tw(colLabel(p)));
+    const T = Math.min(150, maxC * 0.77 + 16);
+    const pad = Math.min(120, maxC * 0.64) + 8;
+    const cw = Math.max(18, Math.min(34, (W0 - L - pad) / papers.length));
+    const rh = 20;
+    const CW = cw * papers.length + pad, H = T + rh * vars.length + 6;
+    lsvg.attr('width', L).attr('height', H);
+    svg.attr('width', CW).attr('height', H);
+    const xi = new Map(papers.map((p, i) => [p.Record_ID, i])), yi = new Map(vars.map((v, i) => [v.Var_ID, i]));
+    lsvg.append('g').selectAll('text').data(vars).join('text').attr('x', L - 8).attr('y', (v, i) => T + i * rh + rh / 2 + 4).attr('text-anchor', 'end')
+      .style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--color-fg)').style('cursor', 'pointer').text((v) => fit(v.Short))
+      .on('click', (ev, v) => GX.selectVar(v.Var_ID, true));
+    const g = svg.append('g');
+    g.selectAll('rect.stripe').data(vars).join('rect').attr('class', 'stripe').attr('x', 0).attr('y', (v, i) => T + i * rh).attr('width', cw * papers.length).attr('height', rh)
+      .style('fill', (v, i) => i % 2 ? 'transparent' : 'var(--cds-chart-grid)').style('opacity', 0.35);
+    g.selectAll('text.cl').data(papers).join('text').attr('class', 'cl')
+      .attr('transform', (p, i) => `translate(${i * cw + cw / 2 + 4},${T - 6}) rotate(-50)`)
+      .style('font-size', 'var(--cds-font-size-caption)').style('fill', (p) => p.Status === 'Excluded' ? 'var(--cds-text-secondary)' : 'var(--color-fg)').style('cursor', 'pointer')
+      .text(colLabel).on('click', (ev, p) => GX.selectPaper(p.Record_ID, true));
+    const vis = use.filter((r) => yi.has(r.Var_ID));
+    const pm = new Map(papers.map((p) => [p.Record_ID, p]));
+    const cg = g.selectAll('g.cell').data(vis).join('g').attr('class', 'cell')
+      .attr('transform', (r) => `translate(${xi.get(r.Record_ID) * cw + 1},${T + yi.get(r.Var_ID) * rh + 1})`);
+    cg.append('rect').attr('width', cw - 2).attr('height', rh - 2).attr('rx', 3)
+      .style('fill', dash.colors[0]).style('fill-opacity', (r) => r.Rank == null ? 0.08 : opOf(r.Rank))
+      .style('stroke', (r) => r.Rank == null ? dash.colors[0] : 'none').style('stroke-dasharray', (r) => r.Rank == null ? '3 2' : null)
+      .attr('data-source', 'ranks').attr('data-field', 'Rank').attr('data-where', (r) => 'Row_ID=' + r.Row_ID);
+    cg.filter((r) => r.Rank != null).append('text').attr('x', (cw - 2) / 2).attr('y', rh / 2 + 3).attr('text-anchor', 'middle')
+      .style('font-size', '10px').style('font-variant-numeric', 'tabular-nums').style('pointer-events', 'none')
+      .style('fill', (r) => opOf(r.Rank) >= 0.45 ? 'var(--color-bg)' : 'var(--color-fg)').text((r) => r.Rank);
+    const tip = GX.tip(el);
+    const hl = g.append('rect').attr('width', cw).attr('height', rh).style('fill', 'none').style('stroke', 'var(--color-fg)').style('stroke-width', 1.5).style('pointer-events', 'none').style('opacity', 0);
+    cg.style('cursor', 'pointer')
+      .on('pointerenter pointermove', (ev, r) => {
+        const p = pm.get(r.Record_ID) || {}, v = vars[yi.get(r.Var_ID)];
+        hl.attr('x', xi.get(r.Record_ID) * cw).attr('y', T + yi.get(r.Var_ID) * rh).style('opacity', 1);
+        tip.show([v.Short + ' in ' + p.Study, p.Method_Class + (p.Status === 'Excluded' ? ' · excluded from consensus' : ''), r.Rank == null ? 'Named in an unordered list of ' + r.List_Length : 'Rank ' + r.Rank + ' of ' + r.List_Length + ' listed', 'Reported as: ' + r.Reported_Variable], ev);
+      })
+      .on('pointerleave', () => { hl.style('opacity', 0); tip.hide(); })
+      .on('click', (ev, r) => GX.selectVar(r.Var_ID, true));
+  });
+
+  // ---------- papers ----------
+  dash.draw('methods', (el) => {
+    const d = dash.data('methodCounts');
+    if (d.status !== 'ok') { GX.pending(el, d); return; }
+    el.classList.remove('dash-skeleton');
+    const rows = d.data || [], max = d3.max(rows, (r) => r.n) || 1;
+    el.replaceChildren(...rows.map((r) => h('div', { class: 'gx-frow' },
+      h('span', { text: r.Method_Class }),
+      h('div', { class: 'gx-track' }, h('div', { class: 'gx-fill', style: { width: (100 * r.n / max) + '%', background: dash.colors[0] } })),
+      GX.mk('b', 'methodCounts', 'n', 'Method_Class', r.Method_Class, String(r.n), 'gx-val'))));
+  });
+
+  dash.draw('years', (el) => {
+    const d = dash.data('yearCounts');
+    if (d.status !== 'ok') { GX.pending(el, d); return; }
+    el.classList.remove('dash-skeleton');
+    const rows = d.data || [];
+    const W = Math.max(260, el.clientWidth), H = 190, m = { t: 18, r: 6, b: 24, l: 6 };
+    const x = d3.scaleBand().domain(rows.map((r) => r.Year)).range([m.l, W - m.r]).padding(0.25);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.n) || 1]).range([H - m.b, m.t]);
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Bar chart of importance papers per year: ' + rows.map((r) => r.Year + ' ' + r.n).join(', '));
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', H - m.b).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)');
+    const bar = (x0, w, y0, y1) => { const rr = Math.min(4, w / 2, y1 - y0); return y1 - y0 <= 0 ? '' : `M${x0},${y1}V${y0 + rr}Q${x0},${y0} ${x0 + rr},${y0}H${x0 + w - rr}Q${x0 + w},${y0} ${x0 + w},${y0 + rr}V${y1}Z`; };
+    const tip = GX.tip(el);
+    const g = svg.selectAll('g.b').data(rows).join('g').attr('class', 'b');
+    g.append('path').attr('d', (r) => bar(x(r.Year), x.bandwidth(), y(r.n), H - m.b)).style('fill', dash.colors[0])
+      .attr('data-source', 'yearCounts').attr('data-field', 'n').attr('data-where', (r) => 'Year=' + r.Year);
+    g.append('text').attr('x', (r) => x(r.Year) + x.bandwidth() / 2).attr('y', (r) => y(r.n) - 4).attr('text-anchor', 'middle').style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--color-fg)').text((r) => r.n);
+    g.append('text').attr('x', (r) => x(r.Year) + x.bandwidth() / 2).attr('y', H - m.b + 15).attr('text-anchor', 'middle').style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--cds-text-secondary)').text((r) => x.bandwidth() < 26 ? "'" + String(r.Year).slice(2) : r.Year);
+    g.append('rect').attr('x', (r) => x(r.Year) - x.step() * x.paddingInner() / 2).attr('y', m.t).attr('width', x.step()).attr('height', H - m.t - m.b).style('fill', 'transparent')
+      .on('pointermove', (ev, r) => tip.show([String(r.Year), r.n + ' papers with an importance analysis', r.in_consensus + ' in the consensus'], ev))
+      .on('pointerleave', () => tip.hide());
+  });
+
+  dash.draw('pmethod', (sel) => {
+    const d = dash.data('papers');
+    const vals = d.status === 'ok' ? Array.from(new Set(d.data.map((p) => p.Method_Class))).sort() : [];
+    sel.replaceChildren(new Option('All methods', ''), ...vals.map((v) => new Option(v, v)));
+    sel.value = GX.pf.method || '';
+    sel.onchange = () => { GX.pf.method = sel.value; GX.redraw('ptable', 'pcount'); };
+  });
+  GX.filterPapers = (rows) => {
+    const f = GX.pf, q = (f.q || '').trim().toLowerCase();
+    return rows.filter((p) => (!f.method || p.Method_Class === f.method) && (!f.status || p.Status === f.status) && (!f.access || p.Access === f.access)
+      && (!q || [p.Study, p.Model, p.Setting, p.Top_Features, p.Method, p.P_ID, p.Master_ID, p.Record_ID].join(' ').toLowerCase().includes(q)));
+  };
+  dash.draw('pcount', (el) => {
+    const d = dash.data('papers');
+    if (d.status !== 'ok') { GX.pending(el, d); return; }
+    el.classList.remove('dash-skeleton');
+    el.textContent = String(GX.filterPapers(d.data).length);
+  });
+  const statusChip = (s) => {
+    const c = h('span', { class: 'gx-chip', text: s });
+    if (s === 'In consensus') { c.style.borderColor = dash.colors[0]; }
+    else c.style.color = 'var(--color-fg-muted)';
+    return c;
+  };
+  dash.draw('ptable', (tbody) => {
+    const d = dash.data('papers');
+    if (d.status !== 'ok') { GX.pendingRows(tbody, d, 4); return; }
+    const wrap = tbody.closest('.gx-tablewrap'); if (wrap) wrap.classList.remove('dash-skeleton');
+    GX.paperRow(d.data);
+    const order = { 'In consensus': 0, 'Excluded': 1, 'No ranking reported': 2 };
+    const rows = GX.filterPapers(d.data).sort((a, b) => (order[a.Status] - order[b.Status]) || (b.Year - a.Year) || a.Study.localeCompare(b.Study));
+    if (!rows.length) { tbody.replaceChildren(h('tr', null, h('td', { colspan: 4, text: 'No papers match these filters.' }))); return; }
+    tbody.replaceChildren(...rows.map((p) => {
+      const top = (p.Top_Features || '').split(' | ').filter(Boolean);
+      const tr = h('tr', { 'data-key': GX.enc(p.Record_ID), class: p.Record_ID === GX.paper ? 'is-sel' : null, tabindex: 0, 'aria-label': p.Study },
+        h('td', null, h('div', { class: 'gx-name', text: p.Study }), h('div', { class: 'gx-cap', text: [p.Model, p.Sample ? 'n = ' + p.Sample : null].filter(Boolean).join(' · ') })),
+        h('td', { text: p.Method_Class }),
+        h('td', { text: top.length ? top.slice(0, 3).join(' · ') + (top.length > 3 ? ' …' : '') : '—' }),
+        h('td', null, statusChip(p.Status)));
+      tr.addEventListener('click', () => GX.selectPaper(p.Record_ID, false));
+      tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') GX.selectPaper(p.Record_ID, false); });
+      return tr;
+    }));
+  });
+  dash.draw('pd', (el) => {
+    const d = dash.data('papers');
+    if (d.status !== 'ok') { GX.pending(el, d); return; }
+    el.classList.remove('dash-skeleton');
+    const p = GX.paperRow(d.data), k = el.dataset.k;
+    if (!p) { el.textContent = '—'; return; }
+    const v = p[k];
+    const txt = (v == null || v === '') ? '—' : String(v);
+    if (k === 'Status') { el.style.borderColor = p.Status === 'In consensus' ? dash.colors[0] : ''; el.style.color = p.Status === 'In consensus' ? '' : 'var(--color-fg-muted)'; }
+    el.replaceChildren(GX.mk('span', 'papers', k, 'Record_ID', p.Record_ID, txt));
+  });
+  dash.draw('plink', (el) => {
+    const d = dash.data('papers');
+    if (d.status !== 'ok') { GX.pending(el, d); return; }
+    el.classList.remove('dash-skeleton');
+    const p = GX.paperRow(d.data);
+    const u = p && typeof p.URL === 'string' ? p.URL : '';
+    if (/^https?:\/\//.test(u)) el.replaceChildren(h('a', { href: u, target: '_blank', rel: 'noopener noreferrer', text: u.replace(/^https?:\/\//, '').slice(0, 60) + (u.length > 68 ? '…' : '') }));
+    else el.replaceChildren(document.createTextNode('No link recorded'));
+  });
+  dash.draw('ptop', (el) => {
+    const R = dash.data('ranks'), P = dash.data('papers');
+    const bad = GX.ok(R, P); if (bad) { GX.pending(el, bad); return; }
+    el.classList.remove('dash-skeleton');
+    const p = GX.paperRow(P.data);
+    const rows = R.data.filter((r) => p && r.Record_ID === p.Record_ID);
+    if (!rows.length) { el.replaceChildren(h('li', { class: 'gx-cap', text: 'No ranking available. ' + ((p && p.Status_Reason) || '') })); return; }
+    el.replaceChildren(...rows.map((r) => h('li', null,
+      r.Rank == null ? h('span', { class: 'gx-cap', text: 'named · ' }) : h('span', null, '#', GX.mk('b', 'ranks', 'Rank', 'Row_ID', r.Row_ID, String(r.Rank)), ' '),
+      h('span', { text: r.Reported_Variable }), ' → ',
+      h('button', { class: 'gx-link', type: 'button', text: r.Variable_Short, onclick: () => GX.selectVar(r.Var_ID, true) }))));
+  });
+
+  // ---------- records ----------
+  dash.draw('rfi', (sel) => {
+    const d = dash.data('screening');
+    const counts = new Map();
+    if (d.status === 'ok') d.data.forEach((r) => counts.set(r.FI_Status, (counts.get(r.FI_Status) || 0) + 1));
+    const vals = Array.from(counts.keys()).sort((a, b) => counts.get(b) - counts.get(a));
+    sel.replaceChildren(new Option('Any finding', ''), ...vals.map((v) => new Option(v, v)));
+    sel.value = GX.rf.fi || '';
+    sel.onchange = () => { GX.rf.fi = sel.value; GX.redraw('rtable', 'rcount'); };
+  });
+  GX.filterRecs = (rows) => {
+    const f = GX.rf, q = (f.q || '').trim().toLowerCase();
+    return rows.filter((r) => (!f.dec || r.Decision === f.dec) && (!f.fi || r.FI_Status === f.fi) && (!q || [r.P_ID, r.Master_ID, r.Title, r.Record_ID].join(' ').toLowerCase().includes(q)));
+  };
+  dash.draw('rcount', (el) => {
+    const d = dash.data('screening');
+    if (d.status !== 'ok') { GX.pending(el, d); return; }
+    el.classList.remove('dash-skeleton');
+    el.textContent = String(GX.filterRecs(d.data).length);
+  });
+  dash.draw('rtable', (tbody) => {
+    const d = dash.data('screening');
+    if (d.status !== 'ok') { GX.pendingRows(tbody, d, 5); return; }
+    const wrap = tbody.closest('.gx-tablewrap'); if (wrap) wrap.classList.remove('dash-skeleton');
+    const rows = GX.filterRecs(d.data);
+    if (!rows.length) { tbody.replaceChildren(h('tr', null, h('td', { colspan: 5, text: 'No records match these filters.' }))); return; }
+    tbody.replaceChildren(...rows.map((r) => {
+      const dec = h('span', { class: 'gx-chip', text: r.Decision }); if (r.Decision === 'Excluded') dec.style.color = 'var(--color-fg-muted)';
+      const fi = h('td', null, h('span', { text: r.FI_Status }));
+      if (r.Record_ID) fi.append(h('div', null, h('button', { class: 'gx-link gx-cap', type: 'button', text: 'Open importance record ' + r.Record_ID, onclick: (e) => { e.stopPropagation(); GX.selectPaper(r.Record_ID, true); } })));
+      const tr = h('tr', { 'data-key': GX.enc(r.P_ID), style: { cursor: r.Record_ID ? 'pointer' : 'default' } },
+        h('td', null, h('div', { class: 'gx-name', text: r.P_ID }), h('div', { class: 'gx-cap', text: r.Master_ID && r.Master_ID !== 'Not in 331' ? r.Master_ID : '' })),
+        h('td', { class: 'gx-r', text: r.Year == null ? '—' : String(r.Year) }),
+        h('td', { class: 'gx-title-cell', text: r.Title || '—' }),
+        h('td', null, dec), fi);
+      if (r.Record_ID) tr.addEventListener('click', () => GX.selectPaper(r.Record_ID, true));
+      return tr;
+    }));
+  });
+})();
+</script>
+
+</div>
+<footer class="gx-site-foot" id="about-this-site">
+  <p><b>GDM Predictor Explorer</b> accompanies the manuscript <i>Which early-pregnancy variables predict gestational diabetes? A systematic synthesis of feature-importance analyses and a harmonised predictor catalogue</i> (in preparation). Numbers are provisional until the paper is published: extraction was AI-assisted and is being independently verified.</p>
+  <p>Download the data: <a href="data/GDM_Feature_Importance_Variable_Catalogue.xlsx">catalogue workbook (xlsx)</a> · <a href="https://github.com/YitayehMengistu/gdm-predictor-explorer/tree/main/data/csv">CSV files</a> · <a href="https://github.com/YitayehMengistu/gdm-predictor-explorer/tree/main/data">JSON files</a> · <a href="https://github.com/YitayehMengistu/gdm-predictor-explorer/tree/main/figures">figures</a>. Source code and how to cite: <a href="https://github.com/YitayehMengistu/gdm-predictor-explorer">GitHub repository</a>.</p>
+  <p>Data licensed CC BY 4.0; code licensed MIT. Not a clinical decision tool.</p>
+</footer>
+<script>dash.__runAll(); dash.__start();</script>
+</body>
+</html>

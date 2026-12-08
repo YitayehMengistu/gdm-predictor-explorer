@@ -1,0 +1,198 @@
+Row_ID,Record_ID,Study,Master_ID,Var_ID,Variable_Short,Reported_Variable,Rank,List_Length,Weight,Status,Best_In_Paper,Method_Class
+FI01-001,FI01,Ali 2022,M247,v46,Previous GDM,Previous GDM,1.0,9,1.0,In consensus,Yes,SHAP / Shapley
+FI01-002,FI01,Ali 2022,M247,v01,Maternal age,Maternal age,2.0,9,0.5,In consensus,Yes,SHAP / Shapley
+FI01-003,FI01,Ali 2022,M247,v36,BMI,BMI,2.0,9,0.5,In consensus,Yes,SHAP / Shapley
+FI01-004,FI01,Ali 2022,M247,v49,Gravidity,Gravidity,4.0,9,0.25,In consensus,Yes,SHAP / Shapley
+FI01-005,FI01,Ali 2022,M247,v04,Education,Higher education (protective),5.0,9,0.2,In consensus,Yes,SHAP / Shapley
+FI01-006,FI01,Ali 2022,M247,v69,Physical activity / sedentary behaviour,Physical activity before/during pregnancy (protective),6.0,9,0.1667,In consensus,Yes,SHAP / Shapley
+FI01-007,FI01,Ali 2022,M247,v52,Assisted reproduction / infertility treatment,Infertility treatment,7.0,9,0.1429,In consensus,Yes,SHAP / Shapley
+FI01-008,FI01,Ali 2022,M247,v47,Planned / unplanned pregnancy,Planned pregnancy,8.0,9,0.125,In consensus,Yes,SHAP / Shapley
+FI01-009,FI01,Ali 2022,M247,v60,Consanguinity,Consanguinity,9.0,9,0.1111,In consensus,Yes,SHAP / Shapley
+FI02-010,FI02,Chen 2026,M111,v76,Fasting glucose,Fasting blood glucose,1.0,5,1.0,Excluded,Yes,SHAP / Shapley
+FI02-011,FI02,Chen 2026,M111,v15,Coagulation,APTT,2.0,5,0.5,Excluded,Yes,SHAP / Shapley
+FI02-012,FI02,Chen 2026,M111,v12,White cell count & differential,White blood cell count,3.0,5,0.3333,Excluded,Yes,SHAP / Shapley
+FI02-013,FI02,Chen 2026,M111,v78,Insulin-resistance indices,(FBG+TG) x pre-pregnancy BMI composite,4.0,5,0.25,Excluded,Yes,SHAP / Shapley
+FI02-014,FI02,Chen 2026,M111,v12,White cell count & differential,Neutrophil count,5.0,5,0.2,Excluded,No,SHAP / Shapley
+FI03-015,FI03,Ji 2025,M101,v27,Metabolomic / lipidomic features,GlcCer(d18:1/16:0),1.0,5,1.0,In consensus,Yes,SHAP / Shapley
+FI03-016,FI03,Ji 2025,M101,v27,Metabolomic / lipidomic features,Dehydroacetic acid,2.0,5,0.5,In consensus,No,SHAP / Shapley
+FI03-017,FI03,Ji 2025,M101,v83,Triglycerides,Triglycerides,3.0,5,0.3333,In consensus,Yes,SHAP / Shapley
+FI03-018,FI03,Ji 2025,M101,v27,Metabolomic / lipidomic features,"(2R,4R)-2-phenylthiazolidine-4-carboxylic acid",4.0,5,0.25,In consensus,No,SHAP / Shapley
+FI03-019,FI03,Ji 2025,M101,v27,Metabolomic / lipidomic features,"2,4-dichlorophenylacetic acid",5.0,5,0.2,In consensus,No,SHAP / Shapley
+FI04-020,FI04,Kang 2023,M238,v36,BMI,Pre-pregnancy BMI,,5,0.3333,In consensus,Yes,SHAP / Shapley
+FI04-021,FI04,Kang 2023,M238,v46,Previous GDM,Previous GDM,,5,0.3333,In consensus,Yes,SHAP / Shapley
+FI04-022,FI04,Kang 2023,M238,v63,Cardiovascular / renal / other chronic disease,Endocrine disease history,,5,0.3333,In consensus,Yes,SHAP / Shapley
+FI04-023,FI04,Kang 2023,M238,v01,Maternal age,Maternal age,,5,0.3333,In consensus,Yes,SHAP / Shapley
+FI04-024,FI04,Kang 2023,M238,v58,Family history of diabetes,Family history of diabetes,,5,0.3333,In consensus,Yes,SHAP / Shapley
+FI05-025,FI05,Watanabe 2023,Not in 331,v77,HbA1c,HbA1c,1.0,20,1.0,In consensus,Yes,SHAP / Shapley
+FI05-026,FI05,Watanabe 2023,Not in 331,v36,BMI,Pre-pregnancy BMI,2.0,20,0.5,In consensus,Yes,SHAP / Shapley
+FI05-027,FI05,Watanabe 2023,Not in 331,v01,Maternal age,Maternal age,3.0,20,0.3333,In consensus,Yes,SHAP / Shapley
+FI05-028,FI05,Watanabe 2023,Not in 331,v37,Body weight,Current weight,4.0,20,0.25,In consensus,Yes,SHAP / Shapley
+FI05-029,FI05,Watanabe 2023,Not in 331,v05,Maternal own birth weight,Mother's own birth weight,5.0,20,0.2,In consensus,Yes,SHAP / Shapley
+FI05-030,FI05,Watanabe 2023,Not in 331,v54,Previous macrosomia / large baby,1st pregnancy birth weight,6.0,20,0.1667,In consensus,Yes,SHAP / Shapley
+FI05-031,FI05,Watanabe 2023,Not in 331,v83,Triglycerides,Triglycerides,7.0,20,0.1429,In consensus,Yes,SHAP / Shapley
+FI05-032,FI05,Watanabe 2023,Not in 331,v11,Platelet indices,Platelet count,8.0,20,0.125,In consensus,Yes,SHAP / Shapley
+FI05-033,FI05,Watanabe 2023,Not in 331,v86,Apolipoproteins / Lp(a) / phospholipids,Phospholipid,9.0,20,0.1111,In consensus,Yes,SHAP / Shapley
+FI05-034,FI05,Watanabe 2023,Not in 331,v13,Haemoglobin / red cell indices,Haematocrit,10.0,20,0.1,In consensus,Yes,SHAP / Shapley
+FI05-035,FI05,Watanabe 2023,Not in 331,v13,Haemoglobin / red cell indices,Mean cell haemoglobin,11.0,20,0.0909,In consensus,No,SHAP / Shapley
+FI05-036,FI05,Watanabe 2023,Not in 331,v71,Psychosocial / quality of life / health literacy,SF-8 mental component,12.0,20,0.0833,In consensus,Yes,SHAP / Shapley
+FI05-037,FI05,Watanabe 2023,Not in 331,v71,Psychosocial / quality of life / health literacy,SF-8 physical component,13.0,20,0.0769,In consensus,No,SHAP / Shapley
+FI05-038,FI05,Watanabe 2023,Not in 331,v13,Haemoglobin / red cell indices,Haemoglobin,14.0,20,0.0714,In consensus,No,SHAP / Shapley
+FI05-039,FI05,Watanabe 2023,Not in 331,v91,Renal markers,Urinary creatinine,15.0,20,0.0667,In consensus,Yes,SHAP / Shapley
+FI05-040,FI05,Watanabe 2023,Not in 331,v12,White cell count & differential,Monocyte %,16.0,20,0.0625,In consensus,Yes,SHAP / Shapley
+FI05-041,FI05,Watanabe 2023,Not in 331,v12,White cell count & differential,Eosinophil count,17.0,20,0.0588,In consensus,No,SHAP / Shapley
+FI05-042,FI05,Watanabe 2023,Not in 331,v33,Gestational age at booking / measurement,Gestational week at enrolment,18.0,20,0.0556,In consensus,Yes,SHAP / Shapley
+FI05-043,FI05,Watanabe 2023,Not in 331,v12,White cell count & differential,Neutrophil %,19.0,20,0.0526,In consensus,No,SHAP / Shapley
+FI05-044,FI05,Watanabe 2023,Not in 331,v34,Data or process artefact,Year of height/weight measurement,20.0,20,0.05,In consensus,Yes,SHAP / Shapley
+FI06-045,FI06,Cubillos 2023,M084,v76,Fasting glucose,First-trimester fasting glucose,1.0,12,1.0,In consensus,Yes,Filter ranking + RF importance
+FI06-046,FI06,Cubillos 2023,M084,v36,BMI,BMI,2.0,12,0.5,In consensus,Yes,Filter ranking + RF importance
+FI06-047,FI06,Cubillos 2023,M084,v37,Body weight,Maternal weight,3.0,12,0.3333,In consensus,Yes,Filter ranking + RF importance
+FI06-048,FI06,Cubillos 2023,M084,v01,Maternal age,Age,4.0,12,0.25,In consensus,Yes,Filter ranking + RF importance
+FI06-049,FI06,Cubillos 2023,M084,v40,Height,Height,5.0,12,0.2,In consensus,Yes,Filter ranking + RF importance
+FI06-050,FI06,Cubillos 2023,M084,v49,Gravidity,Gravidity,6.0,12,0.1667,In consensus,Yes,Filter ranking + RF importance
+FI06-051,FI06,Cubillos 2023,M084,v50,Parity,Parity,7.0,12,0.1429,In consensus,Yes,Filter ranking + RF importance
+FI06-052,FI06,Cubillos 2023,M084,v50,Parity,Vaginal deliveries,8.0,12,0.125,In consensus,No,Filter ranking + RF importance
+FI06-053,FI06,Cubillos 2023,M084,v55,Previous miscarriage / abortion,Abortions,9.0,12,0.1111,In consensus,Yes,Filter ranking + RF importance
+FI06-054,FI06,Cubillos 2023,M084,v50,Parity,Caesarean deliveries,10.0,12,0.1,In consensus,No,Filter ranking + RF importance
+FI06-055,FI06,Cubillos 2023,M084,v62,Thyroid disease / thyroid autoimmunity,Hypothyroidism,11.0,12,0.0909,In consensus,Yes,Filter ranking + RF importance
+FI06-056,FI06,Cubillos 2023,M084,v65,Chronic hypertension / hypertensive history,Chronic hypertension,12.0,12,0.0833,In consensus,Yes,Filter ranking + RF importance
+FI07-057,FI07,Liu 2022,M274,v47,Planned / unplanned pregnancy,Unplanned pregnancy (RF top),1.0,4,1.0,In consensus,Yes,Wrapper / Boruta-RFE
+FI07-058,FI07,Liu 2022,M274,v59,Family history of hypertension / CVD / stroke,"Family history of hypertension, first-degree (LR top)",1.0,4,1.0,In consensus,Yes,Wrapper / Boruta-RFE
+FI07-059,FI07,Liu 2022,M274,v59,Family history of hypertension / CVD / stroke,"Family history of stroke, second-degree (XGBoost top)",1.0,4,1.0,In consensus,No,Wrapper / Boruta-RFE
+FI07-060,FI07,Liu 2022,M274,v01,Maternal age,Age (all three models),,4,0.4,In consensus,Yes,Wrapper / Boruta-RFE
+FI08-061,FI08,Ye 2020,M062,v76,Fasting glucose,Fasting blood glucose,1.0,4,1.0,In consensus,Yes,Permutation / drop-column
+FI08-062,FI08,Ye 2020,M062,v77,HbA1c,HbA1c,2.0,4,0.5,In consensus,Yes,Permutation / drop-column
+FI08-063,FI08,Ye 2020,M062,v83,Triglycerides,Triglycerides,3.0,4,0.3333,In consensus,Yes,Permutation / drop-column
+FI08-064,FI08,Ye 2020,M062,v36,BMI,Maternal BMI,4.0,4,0.25,In consensus,Yes,Permutation / drop-column
+FI09-065,FI09,Du 2022,M038,v76,Fasting glucose,Fasting glucose,1.0,5,1.0,In consensus,Yes,SHAP / Shapley
+FI09-066,FI09,Du 2022,M038,v12,White cell count & differential,White cell count,2.0,5,0.5,In consensus,Yes,SHAP / Shapley
+FI09-067,FI09,Du 2022,M038,v37,Body weight,Weight,2.0,5,0.5,In consensus,Yes,SHAP / Shapley
+FI09-068,FI09,Du 2022,M038,v58,Family history of diabetes,Family history of diabetes,4.0,5,0.25,In consensus,Yes,SHAP / Shapley
+FI09-069,FI09,Du 2022,M038,v79,Fasting insulin / C-peptide,Fasting insulin,4.0,5,0.25,In consensus,Yes,SHAP / Shapley
+FI10-070,FI10,Zaky 2025,Not in 331,v78,Insulin-resistance indices,HOMA-IR,1.0,3,1.0,In consensus,Yes,SHAP / Shapley
+FI10-071,FI10,Zaky 2025,Not in 331,v79,Fasting insulin / C-peptide,Fasting insulin,2.0,3,0.5,In consensus,Yes,SHAP / Shapley
+FI10-072,FI10,Zaky 2025,Not in 331,v61,Prediabetes / history of high glucose,History of high glucose/diabetes,3.0,3,0.3333,In consensus,Yes,SHAP / Shapley
+FI12-073,FI12,Razo-Azamar 2023,M035,v27,Metabolomic / lipidomic features,Isovalerylcarnitine (C5),1.0,2,1.0,In consensus,Yes,Tree-based (impurity/gain)
+FI12-074,FI12,Razo-Azamar 2023,M035,v27,Metabolomic / lipidomic features,Tiglylcarnitine (C5:1),1.0,2,1.0,In consensus,No,Tree-based (impurity/gain)
+FI13-075,FI13,Zhou 2024,M026,v02,Household income / socioeconomic status,Household income (Pay),1.0,4,1.0,In consensus,Yes,SHAP / Shapley
+FI13-076,FI13,Zhou 2024,M026,v76,Fasting glucose,Fasting blood glucose,2.0,4,0.5,In consensus,Yes,SHAP / Shapley
+FI13-077,FI13,Zhou 2024,M026,v01,Maternal age,Maternal age,3.0,4,0.3333,In consensus,Yes,SHAP / Shapley
+FI13-078,FI13,Zhou 2024,M026,v18,Thyroid function,Free thyroxine (FT4),4.0,4,0.25,In consensus,Yes,SHAP / Shapley
+FI14-079,FI14,Pazaras 2026,M143,v01,Maternal age,Maternal age (18.6%),1.0,6,1.0,In consensus,Yes,SHAP / Shapley
+FI14-080,FI14,Pazaras 2026,M143,v68,Micronutrient intake,Dietary calcium (9.3%),2.0,6,0.5,In consensus,Yes,SHAP / Shapley
+FI14-081,FI14,Pazaras 2026,M143,v68,Micronutrient intake,Niacin (8.0%),3.0,6,0.3333,In consensus,No,SHAP / Shapley
+FI14-082,FI14,Pazaras 2026,M143,v68,Micronutrient intake,Vitamin B6 (7.7%),4.0,6,0.25,In consensus,No,SHAP / Shapley
+FI14-083,FI14,Pazaras 2026,M143,v68,Micronutrient intake,Folate (7.5%),5.0,6,0.2,In consensus,No,SHAP / Shapley
+FI14-084,FI14,Pazaras 2026,M143,v36,BMI,Pre-pregnancy BMI (6.7%),6.0,6,0.1667,In consensus,Yes,SHAP / Shapley
+FI15-085,FI15,Kaya 2024,M282,v76,Fasting glucose,First-visit fasting glucose >92 mg/dL,1.0,3,1.0,In consensus,Yes,SHAP / Shapley
+FI15-086,FI15,Kaya 2024,M282,v36,BMI,BMI,2.0,3,0.5,In consensus,Yes,SHAP / Shapley
+FI15-087,FI15,Kaya 2024,M282,v58,Family history of diabetes,Family history of diabetes,3.0,3,0.3333,In consensus,Yes,SHAP / Shapley
+FI16-088,FI16,Lin 2023,M302,v89,Serum ferritin / iron,Serum ferritin,1.0,5,1.0,In consensus,Yes,Permutation / drop-column
+FI16-089,FI16,Lin 2023,M302,v76,Fasting glucose,First-trimester fasting glucose,2.0,5,0.5,In consensus,Yes,Permutation / drop-column
+FI16-090,FI16,Lin 2023,M302,v36,BMI,Pre-pregnancy BMI,3.0,5,0.3333,In consensus,Yes,Permutation / drop-column
+FI16-091,FI16,Lin 2023,M302,v13,Haemoglobin / red cell indices,Haemoglobin,4.0,5,0.25,In consensus,Yes,Permutation / drop-column
+FI16-092,FI16,Lin 2023,M302,v83,Triglycerides,Triglycerides,5.0,5,0.2,In consensus,Yes,Permutation / drop-column
+FI17-093,FI17,Ni 2025,M303,v90,Proteins & other chemistry,Creatine kinase,1.0,1,1.0,In consensus,Yes,Wrapper / Boruta-RFE
+FI18-094,FI18,Ding 2024,M043,v76,Fasting glucose,Blood glucose,1.0,5,1.0,In consensus,Yes,Tree-based (impurity/gain)
+FI18-095,FI18,Ding 2024,M043,v01,Maternal age,Maternal age,2.0,5,0.5,In consensus,Yes,Tree-based (impurity/gain)
+FI18-096,FI18,Ding 2024,M043,v36,BMI,Pre-pregnancy BMI,3.0,5,0.3333,In consensus,Yes,Tree-based (impurity/gain)
+FI18-097,FI18,Ding 2024,M043,v83,Triglycerides,Triglycerides,4.0,5,0.25,In consensus,Yes,Tree-based (impurity/gain)
+FI18-098,FI18,Ding 2024,M043,v84,HDL cholesterol,HDL cholesterol,5.0,5,0.2,In consensus,Yes,Tree-based (impurity/gain)
+FI20-099,FI20,Louzoun 2026,M137,v11,Platelet indices,Platelet count,1.0,5,1.0,In consensus,Yes,SHAP / Shapley
+FI20-100,FI20,Louzoun 2026,M137,v36,BMI,BMI,2.0,5,0.5,In consensus,Yes,SHAP / Shapley
+FI20-101,FI20,Louzoun 2026,M137,v16,Blood pressure,Mean arterial pressure,3.0,5,0.3333,In consensus,Yes,SHAP / Shapley
+FI20-102,FI20,Louzoun 2026,M137,v32,Estimated fetal weight / fetal biometry,Estimated fetal weight,4.0,5,0.25,In consensus,Yes,SHAP / Shapley
+FI20-103,FI20,Louzoun 2026,M137,v12,White cell count & differential,White blood cell count,5.0,5,0.2,In consensus,Yes,SHAP / Shapley
+FI21-104,FI21,Wang 2022,M071,v01,Maternal age,Maternal age (max 9 points),1.0,7,1.0,In consensus,Yes,Score weights
+FI21-105,FI21,Wang 2022,M071,v58,Family history of diabetes,Family history of type 2 diabetes (6),2.0,7,0.5,In consensus,Yes,Score weights
+FI21-106,FI21,Wang 2022,M071,v36,BMI,Pre-pregnancy BMI (max 5),3.0,7,0.3333,In consensus,Yes,Score weights
+FI21-107,FI21,Wang 2022,M071,v62,Thyroid disease / thyroid autoimmunity,Thyroid antibody positivity (5),3.0,7,0.3333,In consensus,Yes,Score weights
+FI21-108,FI21,Wang 2022,M071,v51,Age at menarche / menstrual irregularity,Early menarche <=11 y (3),5.0,7,0.2,In consensus,Yes,Score weights
+FI21-109,FI21,Wang 2022,M071,v52,Assisted reproduction / infertility treatment,Assisted reproduction (2),6.0,7,0.1667,In consensus,Yes,Score weights
+FI21-110,FI21,Wang 2022,M071,v43,Gestational / interpregnancy weight change,First-trimester weight gain above IOM (2),6.0,7,0.1667,In consensus,Yes,Score weights
+FI22-111,FI22,Xing 2024,M112,v91,Renal markers,Alpha-1-microglobulin (A1MG),,7,0.25,Excluded,Yes,SHAP / Shapley
+FI22-112,FI22,Xing 2024,M112,v91,Renal markers,Beta-2-microglobulin (BMG),,7,0.25,Excluded,No,SHAP / Shapley
+FI22-113,FI22,Xing 2024,M112,v91,Renal markers,Cystatin C,,7,0.25,Excluded,No,SHAP / Shapley
+FI22-114,FI22,Xing 2024,M112,v90,Proteins & other chemistry,Bicarbonate (CO2),,7,0.25,Excluded,Yes,SHAP / Shapley
+FI22-115,FI22,Xing 2024,M112,v90,Proteins & other chemistry,Total bile acids,,7,0.25,Excluded,No,SHAP / Shapley
+FI22-116,FI22,Xing 2024,M112,v76,Fasting glucose,Fasting plasma glucose,,7,0.25,Excluded,Yes,SHAP / Shapley
+FI22-117,FI22,Xing 2024,M112,v91,Renal markers,Creatinine,,7,0.25,Excluded,No,SHAP / Shapley
+FI23-118,FI23,Kotzaeridi 2021,M209,v46,Previous GDM,Previous GDM,1.0,4,1.0,In consensus,Yes,Permutation / drop-column
+FI23-119,FI23,Kotzaeridi 2021,M209,v76,Fasting glucose,Fasting plasma glucose,2.0,4,0.5,In consensus,Yes,Permutation / drop-column
+FI23-120,FI23,Kotzaeridi 2021,M209,v83,Triglycerides,Triglycerides,2.0,4,0.5,In consensus,Yes,Permutation / drop-column
+FI23-121,FI23,Kotzaeridi 2021,M209,v77,HbA1c,HbA1c,2.0,4,0.5,In consensus,Yes,Permutation / drop-column
+FI24-122,FI24,Lee 2022,M203,v76,Fasting glucose,Fasting glucose,1.0,2,1.0,In consensus,Yes,Permutation / drop-column
+FI24-123,FI24,Lee 2022,M203,v88,Liver fat indices,Hepatic steatosis index,2.0,2,0.5,In consensus,Yes,Permutation / drop-column
+FI25-124,FI25,Ahishakiye 2026,M106,v36,BMI,BMI,1.0,5,1.0,In consensus,Yes,SHAP / Shapley
+FI25-125,FI25,Ahishakiye 2026,M106,v84,HDL cholesterol,HDL cholesterol (protective),2.0,5,0.5,In consensus,Yes,SHAP / Shapley
+FI25-126,FI25,Ahishakiye 2026,M106,v16,Blood pressure,Systolic blood pressure,3.0,5,0.3333,In consensus,Yes,SHAP / Shapley
+FI25-127,FI25,Ahishakiye 2026,M106,v61,Prediabetes / history of high glucose,Prediabetes status,4.0,5,0.25,In consensus,Yes,SHAP / Shapley
+FI25-128,FI25,Ahishakiye 2026,M106,v16,Blood pressure,Diastolic blood pressure,5.0,5,0.2,In consensus,No,SHAP / Shapley
+FI27-129,FI27,Gao 2025,M116,v37,Body weight,Pre-pregnancy weight (mean |SHAP| 0.133),1.0,2,1.0,Excluded,Yes,SHAP / Shapley
+FI27-130,FI27,Gao 2025,M116,v37,Body weight,Weight at 24-28 wk (0.104),2.0,2,0.5,Excluded,No,SHAP / Shapley
+FI28-131,FI28,Gu 2025,M159,v76,Fasting glucose,Fasting plasma glucose (~16 wk),1.0,4,1.0,In consensus,Yes,SHAP / Shapley
+FI28-132,FI28,Gu 2025,M159,v01,Maternal age,Maternal age,2.0,4,0.5,In consensus,Yes,SHAP / Shapley
+FI28-133,FI28,Gu 2025,M159,v36,BMI,BMI (~16 wk),3.0,4,0.3333,In consensus,Yes,SHAP / Shapley
+FI28-134,FI28,Gu 2025,M159,v28,Genetic variants / polygenic risk score,PRS for 2-h OGTT glucose,4.0,4,0.25,In consensus,Yes,SHAP / Shapley
+FI29-135,FI29,Artzi 2020,M231,v48,Previous-pregnancy glucose challenge value,Previous-pregnancy glucose challenge test value,1.0,3,1.0,In consensus,Yes,SHAP / Shapley
+FI29-136,FI29,Artzi 2020,M231,v01,Maternal age,Maternal age,2.0,3,0.5,In consensus,Yes,SHAP / Shapley
+FI29-137,FI29,Artzi 2020,M231,v76,Fasting glucose,First-trimester fasting glucose,3.0,3,0.3333,In consensus,Yes,SHAP / Shapley
+FI30-138,FI30,Vivek Khanna 2024,M125,v76,Fasting glucose,First fasting glucose,1.0,5,1.0,Excluded,Yes,SHAP / Shapley
+FI30-139,FI30,Vivek Khanna 2024,M125,v38,Visceral / subcutaneous fat,Visceral adipose deposit,2.0,5,0.5,Excluded,Yes,SHAP / Shapley
+FI30-140,FI30,Vivek Khanna 2024,M125,v16,Blood pressure,Mean diastolic blood pressure,3.0,5,0.3333,Excluded,Yes,SHAP / Shapley
+FI30-141,FI30,Vivek Khanna 2024,M125,v36,BMI,BMI,4.0,5,0.25,Excluded,Yes,SHAP / Shapley
+FI30-142,FI30,Vivek Khanna 2024,M125,v35,Fetal sex / postnatal information,Child's birthweight,5.0,5,0.2,Excluded,Yes,SHAP / Shapley
+FI31-143,FI31,Belsti 2023,M063,v46,Previous GDM,Previous GDM,,10,0.1818,In consensus,Yes,Tree-based (impurity/gain)
+FI31-144,FI31,Belsti 2023,M063,v36,BMI,BMI,,10,0.1818,In consensus,Yes,Tree-based (impurity/gain)
+FI31-145,FI31,Belsti 2023,M063,v03,Ethnicity / race,Ethnicity,,10,0.1818,In consensus,Yes,Tree-based (impurity/gain)
+FI31-146,FI31,Belsti 2023,M063,v01,Maternal age,Maternal age,,10,0.1818,In consensus,Yes,Tree-based (impurity/gain)
+FI31-147,FI31,Belsti 2023,M063,v50,Parity,Parity,,10,0.1818,In consensus,Yes,Tree-based (impurity/gain)
+FI31-148,FI31,Belsti 2023,M063,v40,Height,Height,,10,0.1818,In consensus,Yes,Tree-based (impurity/gain)
+FI31-149,FI31,Belsti 2023,M063,v58,Family history of diabetes,Family history of diabetes,,10,0.1818,In consensus,Yes,Tree-based (impurity/gain)
+FI31-150,FI31,Belsti 2023,M063,v37,Body weight,Weight,,10,0.1818,In consensus,Yes,Tree-based (impurity/gain)
+FI31-151,FI31,Belsti 2023,M063,v06,Marital status,Marital status,,10,0.1818,In consensus,Yes,Tree-based (impurity/gain)
+FI31-152,FI31,Belsti 2023,M063,v53,Previous adverse obstetric outcome,Past poor obstetric history,,10,0.1818,In consensus,Yes,Tree-based (impurity/gain)
+FI32-153,FI32,Yang 2024,M237,v76,Fasting glucose,Fasting plasma glucose,1.0,2,1.0,In consensus,Yes,SHAP / Shapley
+FI32-154,FI32,Yang 2024,M237,v17,IGF axis,IGFBP-2,2.0,2,0.5,In consensus,Yes,SHAP / Shapley
+FI33-155,FI33,Wang 2021,M033,v36,BMI,Pre-pregnancy BMI,1.0,7,1.0,In consensus,Yes,Tree-based (impurity/gain)
+FI33-156,FI33,Wang 2021,M033,v39,Waist / abdominal circumference,First-trimester abdominal circumference,2.0,7,0.5,In consensus,Yes,Tree-based (impurity/gain)
+FI33-157,FI33,Wang 2021,M033,v01,Maternal age,Maternal age,3.0,7,0.3333,In consensus,Yes,Tree-based (impurity/gain)
+FI33-158,FI33,Wang 2021,M033,v64,PCOS,PCOS,4.0,7,0.25,In consensus,Yes,Tree-based (impurity/gain)
+FI33-159,FI33,Wang 2021,M033,v49,Gravidity,Gravidity,5.0,7,0.2,In consensus,Yes,Tree-based (impurity/gain)
+FI33-160,FI33,Wang 2021,M033,v51,Age at menarche / menstrual irregularity,Irregular menstruation,6.0,7,0.1667,In consensus,Yes,Tree-based (impurity/gain)
+FI33-161,FI33,Wang 2021,M033,v58,Family history of diabetes,Family history of diabetes,7.0,7,0.1429,In consensus,Yes,Tree-based (impurity/gain)
+FI34-162,FI34,Kumar 2022 (S-PRESTO),M047,v77,HbA1c,HbA1c,1.0,13,1.0,In consensus,Yes,SHAP / Shapley
+FI34-163,FI34,Kumar 2022 (S-PRESTO),M047,v88,Liver fat indices,Fatty liver index,2.0,13,0.5,In consensus,Yes,SHAP / Shapley
+FI34-164,FI34,Kumar 2022 (S-PRESTO),M047,v16,Blood pressure,Mean arterial pressure,3.0,13,0.3333,In consensus,Yes,SHAP / Shapley
+FI34-165,FI34,Kumar 2022 (S-PRESTO),M047,v79,Fasting insulin / C-peptide,Fasting insulin,4.0,13,0.25,In consensus,Yes,SHAP / Shapley
+FI34-166,FI34,Kumar 2022 (S-PRESTO),M047,v85,Lipid ratios,TG/HDL ratio,5.0,13,0.2,In consensus,Yes,SHAP / Shapley
+FI34-167,FI34,Kumar 2022 (S-PRESTO),M047,v40,Height,Height,6.0,13,0.1667,In consensus,Yes,SHAP / Shapley
+FI34-168,FI34,Kumar 2022 (S-PRESTO),M047,v01,Maternal age,Maternal age,7.0,13,0.1429,In consensus,Yes,SHAP / Shapley
+FI34-169,FI34,Kumar 2022 (S-PRESTO),M047,v44,Neck / mid-upper-arm circumference,Mid-upper arm circumference,8.0,13,0.125,In consensus,Yes,SHAP / Shapley
+FI34-170,FI34,Kumar 2022 (S-PRESTO),M047,v36,BMI,BMI,9.0,13,0.1111,In consensus,Yes,SHAP / Shapley
+FI34-171,FI34,Kumar 2022 (S-PRESTO),M047,v50,Parity,Parity,10.0,13,0.1,In consensus,Yes,SHAP / Shapley
+FI34-172,FI34,Kumar 2022 (S-PRESTO),M047,v70,Alcohol use,Alcohol consumption,11.0,13,0.0909,In consensus,Yes,SHAP / Shapley
+FI34-173,FI34,Kumar 2022 (S-PRESTO),M047,v58,Family history of diabetes,Family history of diabetes,12.0,13,0.0833,In consensus,Yes,SHAP / Shapley
+FI34-174,FI34,Kumar 2022 (S-PRESTO),M047,v03,Ethnicity / race,Chinese ethnicity,13.0,13,0.0769,In consensus,Yes,SHAP / Shapley
+FI35-175,FI35,Balani 2018,M296,v38,Visceral / subcutaneous fat,Visceral fat mass,1.0,5,1.0,In consensus,Yes,Tree-based (impurity/gain)
+FI35-176,FI35,Balani 2018,M296,v36,BMI,BMI,2.0,5,0.5,In consensus,Yes,Tree-based (impurity/gain)
+FI35-177,FI35,Balani 2018,M296,v37,Body weight,Weight,3.0,5,0.3333,In consensus,Yes,Tree-based (impurity/gain)
+FI35-178,FI35,Balani 2018,M296,v41,Body fat % / fat mass,Percentage body fat,4.0,5,0.25,In consensus,Yes,Tree-based (impurity/gain)
+FI35-179,FI35,Balani 2018,M296,v42,Waist-hip / waist-height ratio,Waist-hip ratio,5.0,5,0.2,In consensus,Yes,Tree-based (impurity/gain)
+FI36-180,FI36,Kumar 2022 (GUSTO),M214,v16,Blood pressure,Mean arterial pressure at booking,1.0,4,1.0,In consensus,Yes,SHAP / Shapley
+FI36-181,FI36,Kumar 2022 (GUSTO),M214,v01,Maternal age,Maternal age,2.0,4,0.5,In consensus,Yes,SHAP / Shapley
+FI36-182,FI36,Kumar 2022 (GUSTO),M214,v03,Ethnicity / race,Chinese/Indian vs Malay ethnicity,3.0,4,0.3333,In consensus,Yes,SHAP / Shapley
+FI36-183,FI36,Kumar 2022 (GUSTO),M214,v46,Previous GDM,Previous GDM,4.0,4,0.25,In consensus,Yes,SHAP / Shapley
+FI37-184,FI37,Wu 2024,M102,v46,Previous GDM,Previous GDM (OR 38.8),1.0,2,1.0,In consensus,Yes,Coefficient-based
+FI37-185,FI37,Wu 2024,M102,v58,Family history of diabetes,Family history of diabetes,2.0,2,0.5,In consensus,Yes,Coefficient-based
+FI38-186,FI38,Li 2024,M234,v36,BMI,Pre-pregnancy BMI,,4,0.4,In consensus,Yes,Other / unnamed
+FI38-187,FI38,Li 2024,M234,v39,Waist / abdominal circumference,Abdominal circumference at pregnancy initiation,,4,0.4,In consensus,Yes,Other / unnamed
+FI38-188,FI38,Li 2024,M234,v76,Fasting glucose,Fasting plasma glucose (end of first trimester),,4,0.4,In consensus,Yes,Other / unnamed
+FI38-189,FI38,Li 2024,M234,v77,HbA1c,HbA1c (end of first trimester),,4,0.4,In consensus,Yes,Other / unnamed
+FI39-190,FI39,Mehrnoush 2026,M284,v36,BMI,BMI,,8,0.2222,Excluded,Yes,Other / unnamed
+FI39-191,FI39,Mehrnoush 2026,M284,v01,Maternal age,Maternal age,,8,0.2222,Excluded,Yes,Other / unnamed
+FI39-192,FI39,Mehrnoush 2026,M284,v33,Gestational age at booking / measurement,Gestational age,,8,0.2222,Excluded,Yes,Other / unnamed
+FI39-193,FI39,Mehrnoush 2026,M284,v04,Education,Maternal education,,8,0.2222,Excluded,Yes,Other / unnamed
+FI39-194,FI39,Mehrnoush 2026,M284,v09,Residence / region,Maternal residency,,8,0.2222,Excluded,Yes,Other / unnamed
+FI39-195,FI39,Mehrnoush 2026,M284,v35,Fetal sex / postnatal information,Fetal gender,,8,0.2222,Excluded,Yes,Other / unnamed
+FI39-196,FI39,Mehrnoush 2026,M284,v55,Previous miscarriage / abortion,History of abortion,,8,0.2222,Excluded,Yes,Other / unnamed
+FI39-197,FI39,Mehrnoush 2026,M284,v50,Parity,Parity,,8,0.2222,Excluded,Yes,Other / unnamed

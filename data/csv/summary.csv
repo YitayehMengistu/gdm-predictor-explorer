@@ -1,0 +1,12 @@
+Metric_ID,Metric,Value,Note
+screened,Records screened,439,All records in the 439-record bibliometric file
+eligible,Eligible GDM prediction papers,285,Met the review eligibility rules
+fi_records,Papers reporting an importance analysis,45,"Feature, variable-importance or attribution analysis found"
+usable,With a usable ranking,36,Ordered or named list of top variables available
+consensus,Rankings in the consensus,31,Denominator for importance shares
+excluded,Rankings excluded,5,Diagnostic-window inputs or data leakage
+noranking,"Importance run, no ranking available",9,"Order only in an image, or not reported"
+models,Models with named predictors,182,Denominator for use shares
+generic,Models described only generically,47,"e.g. ""routine clinical variables"""
+variables,Harmonised variables,93,Across 17 domains
+fulltext,Importance papers read in full,37,Others from abstracts

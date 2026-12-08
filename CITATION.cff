@@ -1,0 +1,21 @@
+# Check author names, add co-authors and ORCID iDs, and add the DOI after archiving on Zenodo.
+cff-version: 1.2.0
+message: "If you use this catalogue or explorer, please cite it as below."
+title: "GDM Predictor Explorer: a harmonised catalogue of early-pregnancy predictors and feature-importance rankings in gestational diabetes prediction models"
+type: dataset
+authors:
+  - given-names: Yitayeh
+    family-names: Mengistu
+    affiliation: "Monash Centre for Health Research and Implementation, Monash University"
+version: 0.1.0
+date-released: 2026-12-09
+license: CC-BY-4.0
+repository-code: "https://github.com/YitayehMengistu/gdm-predictor-explorer"
+url: "https://yitayehmengistu.github.io/gdm-predictor-explorer/"
+keywords:
+  - gestational diabetes
+  - risk prediction
+  - feature importance
+  - SHAP
+  - machine learning
+  - early pregnancy
